@@ -1,0 +1,2205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Crypto Tool | Professional Cryptographic Algorithm Simulator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0a0c12;
+            --bg-secondary: #11131a;
+            --bg-card: rgba(22, 25, 35, 0.95);
+            --bg-elevated: #1a1d2b;
+            --border-color: rgba(64, 224, 208, 0.15);
+            --accent-cyan: #00e5ff;
+            --accent-purple: #7c3aed;
+            --accent-pink: #ec4899;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --shadow-glow: 0 0 30px rgba(0, 229, 255, 0.2);
+            --transition-fast: 150ms;
+            --transition-normal: 300ms;
+            --sidebar-width: 341px;
+            --border-radius: 20px;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #f1f5f9;
+            --bg-card: rgba(255, 255, 255, 0.95);
+            --bg-elevated: #ffffff;
+            --border-color: rgba(0, 0, 0, 0.1);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background var(--transition-normal);
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: var(--bg-primary);
+        }
+        .bg-grid::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(var(--border-color) 1px, transparent 1px),
+                              linear-gradient(90deg, var(--border-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.3;
+        }
+
+        .data-flow-animation {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: -1;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+        .data-flow-animation::before,
+        .data-flow-animation::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            animation: pulse 8s ease-in-out infinite;
+        }
+        .data-flow-animation::before {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, var(--accent-cyan), transparent 70%);
+            animation-delay: 0s;
+        }
+        .data-flow-animation::after {
+            width: 70%;
+            height: 70%;
+            top: 15%;
+            left: 15%;
+            background: radial-gradient(circle, var(--accent-purple), transparent 70%);
+            animation-delay: 4s;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.2); opacity: 0.6; }
+        }
+
+        .particle {
+            position: fixed;
+            width: 2px;
+            height: 2px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+            animation: floatParticle 15s linear infinite;
+            opacity: 0.3;
+        }
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-100vh) translateX(100px); opacity: 0; }
+        }
+
+        /* Landing Page */
+        .landing-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 3.6rem;
+            background: rgba(10, 12, 18, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-logo-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.21rem;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-logo-text {
+            font-size: 1.45rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 500;
+            transition: color var(--transition-fast);
+            cursor: pointer;
+            padding: 0.5rem 0;
+        }
+
+        .nav-link:hover {
+            color: var(--accent-cyan);
+        }
+
+        .hero-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 3rem 4rem;
+            min-height: calc(100vh - 60px);
+            gap: 3rem;
+        }
+
+        .hero-content {
+            flex: 1;
+            max-width: 550px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            background: rgba(0, 229, 255, 0.1);
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            border-radius: 16px;
+            font-size: 0.77rem;
+            color: var(--accent-cyan);
+            margin-bottom: 1rem;
+        }
+
+        .hero-title {
+            font-size: 2.75rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        .hero-title-gradient {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple), var(--accent-pink));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-description {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-number {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        .stat-label {
+            font-size: 0.77rem;
+            color: var(--text-muted);
+        }
+
+        .action-buttons-grid {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 0.85rem 1.8rem;
+            border-radius: 10px;
+            font-size: 1.03rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .hero-visual {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .crypto-lock {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.1), rgba(124, 58, 237, 0.1));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: floatLock 6s ease-in-out infinite;
+        }
+
+        .crypto-lock i {
+            font-size: 4.23rem;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .crypto-lock::before,
+        .crypto-lock::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            animation: ripple 3s ease-out infinite;
+        }
+
+        .crypto-lock::before {
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--accent-cyan);
+            animation-delay: 0s;
+        }
+
+        .crypto-lock::after {
+            width: 120%;
+            height: 120%;
+            border: 1px solid var(--accent-purple);
+            animation-delay: 1.5s;
+        }
+
+        @keyframes floatLock {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes ripple {
+            0% { transform: scale(0.8); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .features-section, .algorithms-showcase {
+            padding: 2rem 3rem;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 1.81rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: all var(--transition-fast);
+        }
+
+        .feature-card h3 {
+            font-size: 1.21rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-card p {
+            font-size: 1.03rem;
+            color: var(--text-secondary);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent-cyan);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.8rem;
+            font-size: 1.32rem;
+        }
+
+        .algo-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.8rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .algo-tag {
+            padding: 0.4rem 1rem;
+            background: var(--bg-elevated);
+            border-radius: 25px;
+            font-size: 1.03rem;
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-fast);
+        }
+
+        .algo-tag:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            padding: 1.8rem 3.6rem;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        /* Main App */
+        .app-container {
+            display: none;
+            min-height: 100vh;
+        }
+        .app-container.active { display: flex; }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            height: 100vh;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            transition: transform var(--transition-normal), width var(--transition-normal), opacity var(--transition-normal);
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+            width: 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon i {
+            font-size: 1rem;
+        }
+
+        .logo-text {
+            font-size: 1.33rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo-badge {
+            font-size: 0.6rem;
+            padding: 2px 5px;
+            background: rgba(0, 229, 255, 0.1);
+            border-radius: 16px;
+            color: var(--accent-cyan);
+            margin-left: auto;
+        }
+
+        .nav {
+            flex: 1;
+            padding: 1.5rem;
+        }
+
+        .nav-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.66rem 1rem;
+            margin: 0.2rem 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: rgba(0, 229, 255, 0.08);
+            color: var(--accent-cyan);
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.15), rgba(124, 58, 237, 0.15));
+            color: var(--accent-cyan);
+            border-left: 2px solid var(--accent-cyan);
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 1.8rem;
+            transition: margin-left var(--transition-normal);
+        }
+
+        .main-content.full-width {
+            margin-left: 0;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .page-title { font-size: 1.57rem; font-weight: 600; }
+        .page-description { font-size: 0.91rem; color: var(--text-secondary); margin-top: 0.2rem; }
+
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: var(--bg-elevated);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            transition: all var(--transition-fast);
+            margin: 0;
+        }
+        .icon-btn:hover {
+            background: rgba(0, 229, 255, 0.1);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        .algo-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .algo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .algo-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        .algo-card:hover { transform: translateY(-2px); border-color: var(--accent-cyan); }
+        .algo-card.selected { border-color: var(--accent-cyan); background: linear-gradient(135deg, rgba(0, 229, 255, 0.05), rgba(124, 58, 237, 0.05)); }
+
+        .algo-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 0.6rem; }
+        .algo-icon { width: 44px; height: 44px; background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.21rem; }
+        .algo-name { font-size: 1.03rem; font-weight: 600; }
+        .algo-type { font-size: 0.8rem; color: var(--text-muted); }
+        .algo-stats { display: flex; gap: 0.8rem; margin-bottom: 0.6rem; }
+        .stat { display: flex; align-items: center; gap: 4px; font-size: 0.8rem; color: var(--text-secondary); }
+        .stat-value { color: var(--accent-cyan); font-weight: 600; }
+        .algo-description { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            margin-bottom: 1.2rem;
+            overflow: hidden;
+        }
+        .card-header { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .card-title { font-size: 1.1rem; font-weight: 600; }
+        .card-body { padding: 1.2rem; }
+
+        .mode-switch {
+            display: flex;
+            gap: 0.5rem;
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            padding: 0.2rem;
+            width: fit-content;
+            margin-bottom: 1rem;
+        }
+        .mode-option {
+            padding: 0.55rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .mode-option.active {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            color: white;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 0.7rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: monospace;
+            font-size: 1rem;
+        }
+        textarea:focus { outline: none; border-color: var(--accent-cyan); }
+
+        .algo-grid-decrypt {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.8rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .algo-card-decrypt {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: center;
+        }
+        .algo-card-decrypt:hover { transform: translateY(-2px); border-color: var(--accent-cyan); }
+        .algo-card-decrypt.selected { border-color: var(--accent-cyan); background: linear-gradient(135deg, rgba(0, 229, 255, 0.05), rgba(124, 58, 237, 0.05)); }
+        .algo-card-decrypt .algo-icon { width: 32px; height: 32px; margin: 0 auto 0.5rem; font-size: 0.9rem; }
+        .algo-card-decrypt .algo-name { font-size: 0.75rem; }
+
+        .drag-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+        }
+        .drag-zone:hover { border-color: var(--accent-cyan); background: rgba(0, 229, 255, 0.05); }
+
+        .btn {
+            padding: 0.66rem 1.35rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary { background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)); color: white; }
+        .btn-secondary { background: var(--bg-elevated); border: 1px solid var(--border-color); color: var(--text-secondary); }
+        .btn-group { display: flex; gap: 0.8rem; margin-top: 1rem; }
+
+        .result-content {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            padding: 0.8rem;
+            font-family: monospace;
+            font-size: 0.85rem;
+            word-break: break-all;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.8rem;
+            margin-top: 0.8rem;
+        }
+        .metric-card {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            padding: 0.8rem;
+            text-align: center;
+        }
+        .metric-label { font-size: 0.8rem; color: var(--text-muted); }
+        .metric-value { font-size: 1.21rem; font-weight: 700; color: var(--accent-cyan); }
+
+        /* Simulation Section */
+        .simulation-section {
+            margin-top: 1.5rem;
+            display: none;
+        }
+        .simulation-section.active {
+            display: block;
+            animation: slideUp 0.5s ease;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .simulation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .simulation-title {
+            font-size: 1.21rem;
+            font-weight: 600;
+        }
+        .simulation-progress {
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+        }
+        .progress-bar {
+            height: 4px;
+            background: var(--bg-elevated);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+        .simulation-steps-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .sim-step-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .sim-step-card.animate {
+            animation: stepFadeIn 0.4s ease forwards;
+        }
+        @keyframes stepFadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .sim-step-card.completed {
+            border-left: 3px solid var(--accent-green);
+        }
+        .sim-step-card.active {
+            border-left: 3px solid var(--accent-cyan);
+            box-shadow: var(--shadow-glow);
+        }
+        .sim-step-card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-elevated);
+            cursor: pointer;
+        }
+        .sim-step-number {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        .sim-step-icon {
+            font-size: 1.48rem;
+        }
+        .sim-step-name {
+            flex: 1;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        .sim-step-status {
+            font-size: 0.85rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            background: rgba(0, 229, 255, 0.1);
+            color: var(--accent-cyan);
+        }
+        .sim-step-status.completed {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent-green);
+        }
+        .sim-step-body {
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+            display: none;
+        }
+        .sim-step-body.expanded {
+            display: block;
+            animation: expandBody 0.3s ease;
+        }
+        @keyframes expandBody {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .sim-step-description {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        .sim-data-grid {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            padding: 0.8rem;
+            font-size: 0.85rem;
+            font-family: monospace;
+        }
+        .sim-data-row {
+            display: flex;
+            padding: 0.3rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .sim-data-row:last-child {
+            border-bottom: none;
+        }
+        .sim-data-label {
+            width: 140px;
+            color: var(--accent-cyan);
+            font-weight: 500;
+        }
+        .sim-data-value {
+            flex: 1;
+            word-break: break-all;
+            color: var(--text-primary);
+        }
+
+        /* VISUAL ANIMATIONS */
+        .visual-animation {
+            margin-top: 1rem;
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.08), rgba(124, 58, 237, 0.08));
+            border-radius: 12px;
+            padding: 1rem;
+            min-height: 130px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .toast-container { position: fixed; bottom: 1rem; right: 1rem; z-index: 1000; }
+        .toast {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border-radius: 10px;
+            padding: 0.6rem 1rem;
+            margin-top: 0.5rem;
+            border-left: 3px solid var(--accent-cyan);
+            animation: slideInRight 0.3s ease;
+            font-size: 0.8rem;
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-normal);
+        }
+        .loading-overlay.active { opacity: 1; visibility: visible; }
+        .spinner { width: 36px; height: 36px; border: 3px solid var(--border-color); border-top-color: var(--accent-cyan); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Comparison Chart */
+        .comparison-chart { 
+            margin-top: 1rem; 
+            width: 100%;
+            overflow-x: auto;
+        }
+        .chart-header, .chart-row {
+            display: grid;
+            grid-template-columns: 180px 1fr 1fr;
+            gap: 1rem;
+            padding: 0.75rem 0;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .chart-header {
+            font-weight: 700;
+            color: var(--accent-cyan);
+            border-bottom: 2px solid var(--accent-cyan);
+        }
+        .algorithm-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .bar-track {
+            height: 8px;
+            background: var(--bg-elevated);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .bar-fill.speed { 
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple)); 
+            height: 100%; 
+            border-radius: 4px;
+        }
+        .bar-fill.security { 
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); 
+            height: 100%; 
+            border-radius: 4px;
+        }
+        .speed-value, .security-value {
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        @keyframes spinKey {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes shieldPulse {
+            0%,100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        @keyframes glowGreen {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 0 20px 5px rgba(16, 185, 129, 0.6); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+        }
+        @keyframes pulseOrange {
+            0%,100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+            50% { box-shadow: 0 0 20px 5px rgba(245, 158, 11, 0.6); }
+        }
+        @keyframes unlockGlow {
+            0% { transform: scale(0.9); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .hero-section { flex-direction: column; padding: 1.5rem; text-align: center; }
+            .hero-title { font-size: 1.8rem; }
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .chart-header, .chart-row {
+                grid-template-columns: 140px 1fr 1fr;
+                gap: 0.5rem;
+            }
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        ::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="data-flow-animation"></div>
+    <div id="particles"></div>
+
+    <!-- Landing Page -->
+    <div class="landing-page" id="landingPage">
+        <nav class="nav-bar">
+            <div class="nav-logo">
+                <div class="nav-logo-icon"><i class="fas fa-vault"></i></div>
+                <span class="nav-logo-text">Crypto Tool</span>
+            </div>
+            <div class="nav-links">
+                <a class="nav-link" onclick="showLandingSection('home')">Home</a>
+                <a class="nav-link" onclick="showLandingSection('features')">Features</a>
+                <a class="nav-link" onclick="showLandingSection('algorithms')">Algorithms</a>
+                <div class="icon-btn" id="landingThemeToggle"><i class="fas fa-moon"></i></div>
+            </div>
+        </nav>
+
+        <section class="hero-section" id="homeSection">
+            <div class="hero-content">
+                <span class="hero-badge"><i class="fas fa-shield-alt"></i> Secure Encryption</span>
+                <h1 class="hero-title">Welcome to <span class="hero-title-gradient">Crypto Tool</span></h1>
+                <p class="hero-description">Professional cryptographic algorithm simulator with 12+ encryption algorithms, real-time visualization, and enterprise-grade security.</p>
+                <div class="hero-stats">
+                    <div><div class="stat-number">12+</div><div class="stat-label">Algorithms</div></div>
+                    <div><div class="stat-number">256-bit</div><div class="stat-label">Max Security</div></div>
+                    <div><div class="stat-number">Real-time</div><div class="stat-label">Simulation</div></div>
+                </div>
+                <div class="action-buttons-grid">
+                    <button class="action-btn action-btn-outline" onclick="startEncryption()"><i class="fas fa-lock"></i> Encrypt</button>
+                    <button class="action-btn action-btn-outline" onclick="startDecryption()"><i class="fas fa-unlock-alt"></i> Decrypt</button>
+                    <button class="action-btn action-btn-outline" onclick="startComparison()"><i class="fas fa-scale-balanced"></i> Compare</button>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="crypto-lock">
+                    <i class="fas fa-lock"></i>
+                </div>
+            </div>
+        </section>
+
+        <section class="features-section" id="featuresSection" style="display: none;">
+            <h2 class="section-title">Key Features</h2>
+            <div class="features-grid">
+                <div class="feature-card"><div class="feature-icon"><i class="fas fa-shield-alt"></i></div><h3>Military-Grade</h3><p>AES-256-GCM, RSA-2048, ECC encryption</p></div>
+                <div class="feature-card"><div class="feature-icon"><i class="fas fa-chart-line"></i></div><h3>Real-time Sim</h3><p>Step-by-step visualization</p></div>
+                <div class="feature-card"><div class="feature-icon"><i class="fas fa-file-alt"></i></div><h3>File & Text</h3><p>Encrypt messages and files</p></div>
+                <div class="feature-card"><div class="feature-icon"><i class="fas fa-chart-pie"></i></div><h3>Comparison</h3><p>Compare 12+ algorithms</p></div>
+                <div class="feature-card"><div class="feature-icon"><i class="fas fa-download"></i></div><h3>Export</h3><p>Download encrypted files</p></div>
+                <div class="feature-card"><div class="feature-icon"><i class="fas fa-graduation-cap"></i></div><h3>Educational</h3><p>Learn cryptography</p></div>
+            </div>
+        </section>
+
+        <section class="algorithms-showcase" id="algorithmsSection" style="display: none;">
+            <h2 class="section-title">Supported Algorithms</h2>
+            <div class="algo-tags">
+                <span class="algo-tag">AES-256-GCM</span> <span class="algo-tag">RSA-OAEP</span> <span class="algo-tag">ECC</span>
+                <span class="algo-tag">DES / 3DES</span> <span class="algo-tag">Blowfish</span> <span class="algo-tag">ChaCha20</span>
+                <span class="algo-tag">Playfair</span> <span class="algo-tag">Hill Cipher</span> <span class="algo-tag">Vigenère</span>
+                <span class="algo-tag">Rail Fence</span> <span class="algo-tag">Columnar</span>
+            </div>
+        </section>
+
+        <footer class="footer"><p>&copy; 2024 Crypto Tool - Professional Cryptographic Algorithm Simulator</p></footer>
+    </div>
+
+    <!-- Main Application -->
+    <div class="app-container" id="appContainer">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon"><i class="fas fa-vault"></i></div>
+                    <span class="logo-text">Crypto Tool</span>
+                    <span class="logo-badge">v3.0</span>
+                </div>
+            </div>
+            <nav class="nav">
+                <div class="nav-section">
+                    <div class="nav-title">ENCRYPTION</div>
+                    <div class="nav-item active" data-tab="encrypt"><i class="fas fa-lock"></i><span>Encrypt</span></div>
+                    <div class="nav-item" data-tab="decrypt"><i class="fas fa-unlock-alt"></i><span>Decrypt</span></div>
+                    <div class="nav-item" data-tab="compare"><i class="fas fa-scale-balanced"></i><span>Compare</span></div>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-title">ALGORITHMS</div>
+                    <div class="nav-item" data-category="symmetric"><i class="fas fa-key"></i><span>Symmetric</span></div>
+                    <div class="nav-item" data-category="asymmetric"><i class="fas fa-code-branch"></i><span>Asymmetric</span></div>
+                    <div class="nav-item" data-category="classical"><i class="fas fa-scroll"></i><span>Classical</span></div>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-title">NAVIGATION</div>
+                    <div class="nav-item" id="backToLanding"><i class="fas fa-home"></i><span>Back to Home</span></div>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-bar">
+                <div><h1 class="page-title" id="pageTitle">Encryption Studio</h1><p class="page-description" id="pageDescription">Secure your data with cryptographic algorithms</p></div>
+                <div class="top-bar-actions">
+                    <div class="icon-btn" id="appThemeToggle" title="Toggle Theme"><i class="fas fa-moon"></i></div>
+                    <div class="icon-btn" id="menuToggle" title="Menu"><i class="fas fa-bars"></i></div>
+                </div>
+            </div>
+
+            <div class="algo-section" id="algoSection">
+                <div class="algo-grid" id="algoGrid"></div>
+            </div>
+
+            <div class="card" id="inputCard">
+                <div class="card-header"><h3 class="card-title"><i class="fas fa-arrow-right-to-bracket"></i> Input</h3></div>
+                <div class="card-body">
+                    <div class="mode-switch" id="modeSwitch">
+                        <div class="mode-option active" data-mode="text">Text Input</div>
+                        <div class="mode-option" data-mode="file">File Upload</div>
+                    </div>
+                    <div id="textInputArea"><textarea id="plaintext" rows="4" placeholder="Enter your secret message here...">The quick brown fox jumps over the lazy dog</textarea></div>
+                    <div id="fileInputArea" style="display: none;">
+                        <div class="drag-zone" id="dragZone"><i class="fas fa-cloud-arrow-up" style="font-size: 1.5rem;"></i><p>Drag & drop your file here</p><p style="font-size: 0.7rem;">or click to browse</p><input type="file" id="fileInput" style="display: none;"></div>
+                        <div id="fileInfo" style="display: none; margin-top: 0.8rem; padding: 0.6rem; background: var(--bg-elevated); border-radius: 8px;"><div><strong>File:</strong> <span id="fileName"></span></div><div><strong>Size:</strong> <span id="fileSize"></span></div><div><strong>Type:</strong> <span id="fileType"></span></div></div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="encryptBtn"><i class="fas fa-lock"></i> Encrypt & Simulate</button>
+                        <button class="btn btn-secondary" id="clearBtn"><i class="fas fa-eraser"></i> Clear</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="resultsCard" style="display: none;">
+                <div class="card-header"><h3 class="card-title"><i class="fas fa-chart-line"></i> Results</h3><div style="display:flex; gap:0.75rem;"><button class="btn btn-secondary" id="downloadEncryptedBtn" style="padding: 0.4rem 0.8rem;"><i class="fas fa-file-download"></i> Encrypted File</button><button class="btn btn-secondary" id="downloadReportBtn" style="padding: 0.4rem 0.8rem;"><i class="fas fa-download"></i> Report</button></div></div>
+                <div class="card-body">
+                    <div class="result-content" id="resultContent">Results will appear here after encryption</div>
+                    <div class="metrics-grid" id="metricsGrid"></div>
+                </div>
+            </div>
+
+            <div class="simulation-section" id="simulationSection">
+                <div class="simulation-header">
+                    <h3 class="simulation-title" id="simulationTitle">🔬 Encryption Simulation</h3>
+                    <span class="simulation-progress" id="simulationProgress">0% Complete</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="simProgressFill"></div>
+                </div>
+                <div class="simulation-steps-grid" id="simulationStepsGrid"></div>
+            </div>
+
+            <div class="card" id="comparisonCard" style="display: none;">
+                <div class="card-header"><h3 class="card-title"><i class="fas fa-chart-simple"></i> Algorithm Comparison</h3></div>
+                <div class="card-body">
+                    <div class="comparison-chart">
+                        <div class="chart-header">
+                            <div>Algorithm</div>
+                            <div>Speed</div>
+                            <div>Security</div>
+                        </div>
+                        <div id="comparisonRows"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="decryptCard" style="display: none;">
+                <div class="card-header"><h3 class="card-title"><i class="fas fa-unlock-alt"></i> Decryption</h3></div>
+                <div class="card-body">
+                    <div class="algo-grid-decrypt" id="decryptAlgoGrid"></div>
+                    <div class="drag-zone" id="decryptDragZone">
+                        <i class="fas fa-folder-open" style="font-size: 1.5rem;"></i>
+                        <p>Upload encrypted file (.enc)</p>
+                        <input type="file" id="encryptedFileInput" style="display: none;" accept=".enc">
+                    </div>
+                    <div id="encryptedFileInfo" style="display: none; margin-top: 0.8rem; padding: 0.6rem; background: var(--bg-elevated); border-radius: 8px;">
+                        <div><strong>File:</strong> <span id="encryptedFileName"></span></div>
+                        <div><strong>Algorithm:</strong> <span id="encryptedAlgorithm"></span></div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="decryptBtn"><i class="fas fa-unlock"></i> Decrypt</button>
+                        <button class="btn btn-secondary" id="clearDecryptBtn"><i class="fas fa-eraser"></i> Clear</button>
+                    </div>
+                    <div id="decryptResult" style="margin-top: 1rem; display: none;">
+                        <div class="result-content" id="decryptResultContent"></div>
+                        <button class="btn btn-secondary" id="downloadDecryptedBtn" style="margin-top: 0.8rem; width: 100%;"><i class="fas fa-download"></i> Download Decrypted File</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div></div>
+
+    <script>
+        // Algorithm Database
+        const algorithmData = {
+            symmetric: [
+                { id: 'aes', name: 'AES-GCM', icon: '🔒', speed: 9, security: 9, type: 'Modern', description: 'Fast, authenticated symmetric encryption with 256-bit keys' },
+                { id: 'des', name: 'DES', icon: '🔐', speed: 5, security: 3, type: 'Legacy', description: 'Classic 56-bit block cipher (educational only)' },
+                { id: '3des', name: '3DES', icon: '🔏', speed: 4, security: 5, type: 'Legacy', description: 'Triple DES for enhanced legacy security' },
+                { id: 'blowfish', name: 'Blowfish', icon: '🐡', speed: 7, security: 6, type: 'Classic', description: 'Fast block cipher with variable key length' },
+                { id: 'chacha20', name: 'ChaCha20', icon: '🎲', speed: 9, security: 8, type: 'Modern', description: 'High-speed stream cipher for mobile devices' }
+            ],
+            asymmetric: [
+                { id: 'rsa', name: 'RSA-OAEP', icon: '🗝️', speed: 2, security: 8, type: 'Standard', description: 'Public-key encryption for secure key exchange' },
+                { id: 'ecc', name: 'ECC', icon: '🔑', speed: 4, security: 9, type: 'Modern', description: 'Elliptic curve cryptography with smaller keys' }
+            ],
+            classical: [
+                { id: 'playfair', name: 'Playfair', icon: '📝', speed: 8, security: 2, type: 'Historical', description: 'Digraph substitution cipher (educational)' },
+                { id: 'hill', name: 'Hill', icon: '⛰️', speed: 7, security: 3, type: 'Historical', description: 'Matrix-based encryption using linear algebra' },
+                { id: 'vigenere', name: 'Vigenère', icon: '🔤', speed: 8, security: 2, type: 'Historical', description: 'Polyalphabetic substitution cipher' },
+                { id: 'railfence', name: 'Rail Fence', icon: '🚂', speed: 8, security: 2, type: 'Historical', description: 'Transposition cipher with zigzag pattern' },
+                { id: 'columnar', name: 'Columnar', icon: '📊', speed: 6, security: 3, type: 'Historical', description: 'Columnar transposition cipher' }
+            ]
+        };
+
+        const allAlgorithms = [
+            { id: 'aes', name: 'AES-GCM', icon: '🔒', type: 'Symmetric' },
+            { id: 'des', name: 'DES', icon: '🔐', type: 'Symmetric' },
+            { id: '3des', name: '3DES', icon: '🔏', type: 'Symmetric' },
+            { id: 'blowfish', name: 'Blowfish', icon: '🐡', type: 'Symmetric' },
+            { id: 'chacha20', name: 'ChaCha20', icon: '🎲', type: 'Symmetric' },
+            { id: 'rsa', name: 'RSA-OAEP', icon: '🗝️', type: 'Asymmetric' },
+            { id: 'ecc', name: 'ECC', icon: '🔑', type: 'Asymmetric' },
+            { id: 'playfair', name: 'Playfair', icon: '📝', type: 'Classical' },
+            { id: 'hill', name: 'Hill', icon: '⛰️', type: 'Classical' },
+            { id: 'vigenere', name: 'Vigenère', icon: '🔤', type: 'Classical' },
+            { id: 'railfence', name: 'Rail Fence', icon: '🚂', type: 'Classical' },
+            { id: 'columnar', name: 'Columnar', icon: '📊', type: 'Classical' }
+        ];
+
+        let currentCategory = 'symmetric';
+        let selectedAlgorithm = 'aes';
+        let selectedDecryptAlgorithm = 'aes';
+        let selectedFile = null;
+        let selectedEncryptedFile = null;
+        let currentResult = null;
+        let currentInputData = null;
+        let decryptedData = null;
+
+        const landingPage = document.getElementById('landingPage');
+        const appContainer = document.getElementById('appContainer');
+        const algoGrid = document.getElementById('algoGrid');
+        const simulationSection = document.getElementById('simulationSection');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const toastContainer = document.getElementById('toastContainer');
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+            toast.innerHTML = `${icons[type] || 'ℹ️'} ${message}`;
+            toastContainer.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function showLoading(show) {
+            if (show) loadingOverlay.classList.add('active');
+            else loadingOverlay.classList.remove('active');
+        }
+
+        function sanitizeFilename(filename) {
+            if (!filename) return 'file';
+            let sanitized = filename.replace(/^.*[\\\/]/, '');
+            sanitized = sanitized.replace(/[<>:"|?*\x00-\x1f]/g, '_');
+            if (sanitized.length > 200) {
+                const lastDot = sanitized.lastIndexOf('.');
+                if (lastDot > 0) {
+                    const ext = sanitized.substring(lastDot);
+                    const name = sanitized.substring(0, 200 - ext.length);
+                    sanitized = name + ext;
+                } else {
+                    sanitized = sanitized.substring(0, 200);
+                }
+            }
+            return sanitized || 'file';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' bytes';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = Math.random() * 10 + 10 + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        function startEncryption() {
+            landingPage.style.display = 'none';
+            appContainer.classList.add('active');
+            switchTab('encrypt');
+            showToast('Ready to encrypt! Select an algorithm and enter your data.', 'success');
+        }
+
+        function startDecryption() {
+            landingPage.style.display = 'none';
+            appContainer.classList.add('active');
+            switchTab('decrypt');
+            renderDecryptAlgoGrid();
+            showToast('Select an algorithm and upload an encrypted .enc file to decrypt.', 'success');
+        }
+
+        function startComparison() {
+            landingPage.style.display = 'none';
+            appContainer.classList.add('active');
+            switchTab('compare');
+            renderComparisonChart();
+            showToast('Compare algorithm performance and security ratings.', 'success');
+        }
+
+        function showLandingSection(section) {
+            document.getElementById('homeSection').style.display = section === 'home' ? 'flex' : 'none';
+            document.getElementById('featuresSection').style.display = section === 'features' ? 'block' : 'none';
+            document.getElementById('algorithmsSection').style.display = section === 'algorithms' ? 'block' : 'none';
+        }
+
+        function backToLanding() {
+            landingPage.style.display = 'block';
+            appContainer.classList.remove('active');
+            showLandingSection('home');
+        }
+
+        function renderAlgorithmGrid() {
+            const algorithms = algorithmData[currentCategory];
+            algoGrid.innerHTML = algorithms.map(algo => `
+                <div class="algo-card ${selectedAlgorithm === algo.id ? 'selected' : ''}" data-algo="${algo.id}">
+                    <div class="algo-card-header">
+                        <div class="algo-icon">${algo.icon}</div>
+                        <div class="algo-info"><div class="algo-name">${algo.name}</div><div class="algo-type">${algo.type}</div></div>
+                    </div>
+                    <div class="algo-stats">
+                        <div class="stat"><i class="fas fa-tachometer-alt"></i> Speed: <span class="stat-value">${algo.speed}/10</span></div>
+                        <div class="stat"><i class="fas fa-shield-alt"></i> Security: <span class="stat-value">${algo.security}/10</span></div>
+                    </div>
+                    <div class="algo-description">${algo.description}</div>
+                </div>
+            `).join('');
+            document.querySelectorAll('.algo-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    document.querySelectorAll('.algo-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    selectedAlgorithm = card.dataset.algo;
+                    showToast(`Selected ${card.querySelector('.algo-name').textContent}`, 'info');
+                });
+            });
+        }
+
+        function renderDecryptAlgoGrid() {
+            const grid = document.getElementById('decryptAlgoGrid');
+            grid.innerHTML = allAlgorithms.map(algo => `
+                <div class="algo-card-decrypt ${selectedDecryptAlgorithm === algo.id ? 'selected' : ''}" data-algo="${algo.id}">
+                    <div class="algo-icon" style="margin: 0 auto 0.5rem;">${algo.icon}</div>
+                    <div class="algo-name">${algo.name}</div>
+                    <div class="algo-type" style="font-size: 0.6rem;">${algo.type}</div>
+                </div>
+            `).join('');
+            document.querySelectorAll('.algo-card-decrypt').forEach(card => {
+                card.addEventListener('click', () => {
+                    document.querySelectorAll('.algo-card-decrypt').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    selectedDecryptAlgorithm = card.dataset.algo;
+                    showToast(`Selected ${card.querySelector('.algo-name').textContent} for decryption`, 'info');
+                });
+            });
+        }
+
+        async function renderComparisonChart() {
+            const container = document.getElementById('comparisonRows');
+            if (!container) return;
+            
+            const allAlgos = [...algorithmData.symmetric, ...algorithmData.asymmetric, ...algorithmData.classical];
+            container.innerHTML = allAlgos.map(algo => `
+                <div class="chart-row">
+                    <div class="algorithm-name">${algo.name}</div>
+                    <div>
+                        <div class="bar-track">
+                            <div class="bar-fill speed" style="width: ${algo.speed * 10}%"></div>
+                        </div>
+                        <div class="speed-value">${algo.speed}/10</div>
+                    </div>
+                    <div>
+                        <div class="bar-track">
+                            <div class="bar-fill security" style="width: ${algo.security * 10}%"></div>
+                        </div>
+                        <div class="security-value">${algo.security}/10</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function callAPI(endpoint, data) {
+            try {
+                const response = await fetch(`/api/${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                return await response.json();
+            } catch (error) {
+                return { success: false, error: error.message };
+            }
+        }
+
+        async function getInputData() {
+            const mode = document.querySelector('#modeSwitch .mode-option.active').dataset.mode;
+            if (mode === 'file') {
+                if (!selectedFile) throw new Error('Please select a file');
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const arrayBuffer = e.target.result;
+                            const bytes = new Uint8Array(arrayBuffer);
+                            let binary = '';
+                            const chunkSize = 8192;
+                            for (let i = 0; i < bytes.length; i += chunkSize) {
+                                const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+                                binary += String.fromCharCode.apply(null, chunk);
+                            }
+                            const base64 = btoa(binary);
+                            resolve({ data: base64, name: sanitizeFilename(selectedFile.name), size: selectedFile.size, type: 'file', mimeType: selectedFile.type });
+                        } catch (error) { reject(new Error('Failed to process file: ' + error.message)); }
+                    };
+                    reader.onerror = () => reject(new Error('Failed to read file'));
+                    reader.readAsArrayBuffer(selectedFile);
+                });
+            } else {
+                const text = document.getElementById('plaintext').value;
+                if (!text.trim()) throw new Error('Please enter some text');
+                return { data: text, name: 'text_input.txt', size: new Blob([text]).size, type: 'text' };
+            }
+        }
+
+        function displayResults(result) {
+            const resultsCard = document.getElementById('resultsCard');
+            const resultContent = document.getElementById('resultContent');
+            const metricsGrid = document.getElementById('metricsGrid');
+            resultsCard.style.display = 'block';
+            resultContent.innerHTML = `<div><strong>Encryption Complete</strong><br>Algorithm: ${selectedAlgorithm.toUpperCase()}</div><div style="background: var(--bg-primary); padding: 0.6rem; border-radius: 8px; margin-top: 0.6rem;"><div style="font-size: 0.65rem; color: var(--text-muted);">ENCRYPTED DATA</div><div style="font-family: monospace; font-size: 0.65rem; word-break: break-all;">${result.ciphertext.substring(0, 200)}${result.ciphertext.length > 200 ? '...' : ''}</div></div>`;
+            metricsGrid.innerHTML = `<div class="metric-card"><div class="metric-label">Original Size</div><div class="metric-value">${result.originalSize} B</div></div><div class="metric-card"><div class="metric-label">Encrypted Size</div><div class="metric-value">${result.encryptedSize} B</div></div><div class="metric-card"><div class="metric-label">Time</div><div class="metric-value">${result.encryptTime || 'N/A'} ms</div></div>`;
+            if (result.iv) metricsGrid.innerHTML += `<div class="metric-card"><div class="metric-label">IV / Nonce</div><div class="metric-value" style="font-size: 0.55rem;">${result.iv.substring(0, 16)}...</div></div>`;
+        }
+
+        function scrollToSimulation() {
+            simulationSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // COMPLETE ANIMATION FUNCTION - Matches ALL step names from backend
+        function createVisualAnimation(stepName, containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            const stepNameLower = stepName.toLowerCase();
+            container.innerHTML = '';
+            container.style.minHeight = '130px';
+            container.style.display = 'flex';
+            container.style.alignItems = 'center';
+            container.style.justifyContent = 'center';
+            container.style.flexWrap = 'wrap';
+            container.style.gap = '15px';
+            
+            // INPUT PREPARATION - matches "Input Preparation", "Input Validation", etc.
+            if (stepNameLower.includes('input') || stepNameLower.includes('prepare') || stepNameLower.includes('convert') || 
+                stepNameLower.includes('plaintext') || stepNameLower.includes('text') || stepNameLower.includes('message') ||
+                stepNameLower.includes('validation') || stepNameLower.includes('size') || stepNameLower === 'input preparation') {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 12px; border-radius: 10px; font-family: monospace;">📝 "Hello World"</div>
+                            <div style="font-size: 24px;">→</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 12px; border-radius: 10px; font-family: monospace;">🔢 48 65 6C 6C 6F</div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">📌 Converting your text into numbers that computers can understand</div>
+                    </div>
+                `;
+            }
+            // KEY & IV SETUP / KEY GENERATION - matches "Key & IV Setup", "Key Setup", "Key Pair Generation"
+            else if (stepNameLower.includes('key') || stepNameLower.includes('generate') || stepNameLower.includes('pair') || 
+                     stepNameLower.includes('iv') || stepNameLower.includes('nonce') || stepNameLower.includes('setup') ||
+                     stepNameLower === 'key & iv setup' || stepNameLower === 'key setup' || stepNameLower === 'rsa key pair generation') {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <i class="fas fa-key" style="font-size: 48px; animation: spinKey 2s linear infinite; color: var(--accent-cyan);"></i>
+                            <div style="background: rgba(0,0,0,0.3); padding: 10px 15px; border-radius: 10px; font-family: monospace;">
+                                🔑 Secret Key: <span style="color: var(--accent-cyan);">a7f3e8d9c2b1...</span>
+                            </div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">🔐 Generating a unique random key to lock your data</div>
+                    </div>
+                `;
+            }
+            // BLOCK DIVISION - matches "Block Division"
+            else if (stepNameLower.includes('block') || stepNameLower.includes('divide') || stepNameLower.includes('split') ||
+                     stepNameLower.includes('chunk') || stepNameLower.includes('segment') || stepNameLower === 'block division') {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <div style="background: linear-gradient(135deg, #667eea, #764ba2); width: 100px; height: 80px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 11px;">📦 64 bytes</div>
+                            <div style="font-size: 24px;">✂️</div>
+                            <div style="display: flex; gap: 8px;">
+                                <div style="background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)); width: 45px; height: 80px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 9px;">16B</div>
+                                <div style="background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)); width: 45px; height: 80px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 9px;">16B</div>
+                                <div style="background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)); width: 45px; height: 80px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 9px;">16B</div>
+                                <div style="background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)); width: 45px; height: 80px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 9px;">16B</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">✂️ Splitting large data into smaller blocks for processing</div>
+                    </div>
+                `;
+            }
+            // CIPHER INITIALIZATION - matches "Cipher Initialization"
+            else if (stepNameLower.includes('cipher') || stepNameLower.includes('init') || stepNameLower.includes('initialize') ||
+                     stepNameLower === 'cipher initialization') {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <i class="fas fa-cogs" style="font-size: 36px; color: var(--accent-cyan); animation: spinKey 2s linear infinite;"></i>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 10px; border-radius: 8px;">⚙️ Initializing Cipher</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px; border-radius: 8px;">✅ Ready for Encryption</div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">🔧 Setting up the encryption engine with your key and settings</div>
+                    </div>
+                `;
+            }
+            // ENCRYPTION PROCESS - matches "Encryption Process"
+            else if (stepNameLower.includes('encrypt') || stepNameLower.includes('cipher') || stepNameLower.includes('xor') ||
+                     stepNameLower.includes('scramble') || stepNameLower.includes('protect') || stepNameLower.includes('aes') ||
+                     stepNameLower.includes('des') || stepNameLower.includes('blowfish') || stepNameLower.includes('gcm') ||
+                     stepNameLower.includes('process') || stepNameLower === 'encryption process') {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 10px 15px; border-radius: 8px;">🔓 "Hello"</div>
+                            <div style="font-size: 20px;">⊕</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 10px 15px; border-radius: 8px;">🔑 "X7k2"</div>
+                            <div style="font-size: 20px;">→</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px 15px; border-radius: 8px; animation: glowGreen 1s ease;">🔒 "8F#m"</div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">🔒 Scrambling your data with the secret key (XOR operation)</div>
+                    </div>
+                `;
+            }
+            // AUTHENTICATION TAG - matches "Authentication Tag"
+            else if (stepNameLower.includes('tag') || stepNameLower.includes('auth') || stepNameLower.includes('integrity') ||
+                     stepNameLower.includes('verify') || stepNameLower.includes('fingerprint') || stepNameLower === 'authentication tag') {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <i class="fas fa-shield-alt" style="font-size: 48px; animation: shieldPulse 1s ease infinite; color: var(--accent-green);"></i>
+                            <div style="background: rgba(16, 185, 129, 0.2); padding: 10px 15px; border-radius: 8px; font-family: monospace;">
+                                🏷️ Fingerprint: a3f8e2c1b9d4...
+                            </div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">🛡️ Creating a unique fingerprint to detect tampering</div>
+                    </div>
+                `;
+            }
+            // FINAL OUTPUT - matches "Final Output", "Output"
+            else if (stepNameLower.includes('output') || stepNameLower.includes('final') || stepNameLower.includes('assembly') ||
+                     stepNameLower.includes('combine') || stepNameLower.includes('package') || stepNameLower.includes('result') ||
+                     stepNameLower === 'final output') {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 8px 12px; border-radius: 8px;">🔑 Key</div>
+                            <div style="font-size: 20px;">+</div>
+                            <div style="background: rgba(124, 58, 237, 0.2); padding: 8px 12px; border-radius: 8px;">🔒 Data</div>
+                            <div style="font-size: 20px;">+</div>
+                            <div style="background: rgba(16, 185, 129, 0.2); padding: 8px 12px; border-radius: 8px;">🏷️ Tag</div>
+                            <div style="font-size: 20px;">→</div>
+                            <div style="background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)); padding: 12px 20px; border-radius: 12px; font-weight: bold;">📦 Encrypted File</div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">✅ Packaging all components into the final encrypted file</div>
+                    </div>
+                `;
+            }
+            // DECRYPTION
+            else if (stepNameLower.includes('decrypt') || stepNameLower.includes('decipher') || stepNameLower.includes('decode') ||
+                     stepNameLower.includes('unlock') || stepNameLower.includes('reveal')) {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <div style="background: rgba(239, 68, 68, 0.3); padding: 10px 15px; border-radius: 8px;">🔒 "8F#m"</div>
+                            <div style="font-size: 20px;">→</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 10px 15px; border-radius: 8px;">🔑 "X7k2"</div>
+                            <div style="font-size: 20px;">→</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px 15px; border-radius: 8px; animation: unlockGlow 1s ease;">🔓 "Hello"</div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">🔓 Using the secret key to unlock and restore your original data</div>
+                    </div>
+                `;
+            }
+            // PADDING - matches "OAEP Padding", "PKCS7 Padding", "Apply OAEP Padding"
+            else if (stepNameLower.includes('pad') || stepNameLower.includes('padding') || stepNameLower.includes('oaep') ||
+                     stepNameLower.includes('pkcs') || stepNameLower.includes('fill') || stepNameLower === 'apply oaep padding' ||
+                     stepNameLower === 'oaep padding setup') {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 10px; border-radius: 8px;">📦 150 bytes</div>
+                            <div style="font-size: 20px;">+</div>
+                            <div style="background: rgba(245, 158, 11, 0.3); padding: 10px; border-radius: 8px; animation: pulseOrange 1s ease infinite;">🧩 106 bytes padding</div>
+                            <div style="font-size: 20px;">=</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px; border-radius: 8px;">📦 256 bytes</div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">🛡️ Adding padding to make data the correct size for encryption</div>
+                    </div>
+                `;
+            }
+            // Playfair specific - matches "Key Matrix Generation", "Text Preparation", "Digraph Rules"
+            else if (stepNameLower.includes('playfair') || stepNameLower.includes('matrix') || stepNameLower.includes('digraph')) {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 8px; border-radius: 8px;">🔤 "HELLO"</div>
+                            <div style="font-size: 20px;">→</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px; border-radius: 8px;">📊 5x5 Grid</div>
+                            <div style="font-size: 20px;">→</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 8px; border-radius: 8px;">🔒 "ECNX"</div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">📝 Playfair encrypts letter pairs using a keyword-generated 5x5 grid</div>
+                    </div>
+                `;
+            }
+            // Hill Cipher - matches "Key Matrix Setup", "Text to Numbers", "Matrix Multiplication"
+            else if (stepNameLower.includes('hill') || stepNameLower.includes('matrix') || stepNameLower.includes('multiplication')) {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 8px; border-radius: 8px;">🔢 [7,4,11]</div>
+                            <div style="font-size: 20px;">×</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px; border-radius: 8px;">📊 [[3,3],[2,5]]</div>
+                            <div style="font-size: 20px;">=</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 8px; border-radius: 8px;">🔒 [11,23,15]</div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">⛰️ Hill cipher uses matrix multiplication to encrypt text blocks (mod 26)</div>
+                    </div>
+                `;
+            }
+            // Vigenère - matches "Keyword Setup", "Calculate Shifts", "Caesar Shift Application"
+            else if (stepNameLower.includes('vigenere') || stepNameLower.includes('shift') || stepNameLower.includes('caesar') ||
+                     stepNameLower.includes('keyword') && stepNameLower.includes('setup')) {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 8px; border-radius: 8px;">H (7)</div>
+                            <div style="font-size: 20px;">+</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px; border-radius: 8px;">S (18)</div>
+                            <div style="font-size: 20px;">=</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 8px; border-radius: 8px;">Z (25)</div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">🔤 Vigenère shifts each letter by a keyword letter (polyalphabetic substitution)</div>
+                    </div>
+                `;
+            }
+            // Rail Fence - matches "Configuration", "First Rail Fence Pass", "Second Rail Fence Pass"
+            else if (stepNameLower.includes('rail') || stepNameLower.includes('fence') || stepNameLower.includes('zigzag') || stepNameLower.includes('pass') || stepNameLower.includes('configuration')) {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 8px; border-radius: 8px;">HELLO WORLD</div>
+                            <div style="font-size: 20px;">→</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px; border-radius: 8px;">🚂 Rail 1: H O L<br>Rail 2: E L W R D<br>Rail 3: L O</div>
+                            <div style="font-size: 20px;">→</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 8px; border-radius: 8px;">HOLELWRDLO</div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">🚂 Rail Fence writes text in a zigzag pattern across multiple rails</div>
+                    </div>
+                `;
+            }
+            // Columnar - matches "Keyword Setup", "Column Order Calculation", "First/Second Transposition"
+            else if (stepNameLower.includes('columnar') || stepNameLower.includes('transposition') || stepNameLower.includes('grid') || stepNameLower.includes('order')) {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 8px; border-radius: 8px;">HELLO WORLD</div>
+                            <div style="font-size: 20px;">→</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px; border-radius: 8px;">📊 Grid by Columns<br>Key: HACK</div>
+                            <div style="font-size: 20px;">→</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 8px; border-radius: 8px;">LOELHLWRD</div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">📊 Columnar transposition rearranges text by reading columns in keyword order</div>
+                    </div>
+                `;
+            }
+            // RSA specific
+            else if (stepNameLower.includes('rsa') || stepNameLower.includes('prime') || stepNameLower.includes('key pair generation')) {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <i class="fas fa-search" style="font-size: 36px; animation: pulse 1s ease infinite; color: var(--accent-cyan);"></i>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px 12px; border-radius: 8px; font-family: monospace;">🔍 Finding large primes: 15485863...</div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">🔢 RSA requires very large prime numbers for secure key generation</div>
+                    </div>
+                `;
+            }
+            // ECC specific
+            else if (stepNameLower.includes('ecc') || stepNameLower.includes('elliptic') || stepNameLower.includes('curve') || stepNameLower.includes('ecies') || stepNameLower.includes('shared secret') || stepNameLower.includes('ephemeral')) {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <i class="fas fa-chart-line" style="font-size: 36px; color: var(--accent-cyan);"></i>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px 12px; border-radius: 8px; font-family: monospace;">📈 y² = x³ + ax + b</div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">📈 Elliptic curve cryptography uses advanced mathematics for security</div>
+                    </div>
+                `;
+            }
+            // ChaCha20 specific
+            else if (stepNameLower.includes('chacha') || stepNameLower.includes('quarter') || stepNameLower.includes('keystream') || stepNameLower.includes('state')) {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 10px; border-radius: 8px;">🎲 ChaCha20 State</div>
+                            <div style="font-size: 20px;">→</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 10px; border-radius: 8px; animation: spinKey 2s linear infinite;">🔄 Quarter Rounds</div>
+                            <div style="font-size: 20px;">→</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px; border-radius: 8px;">🔑 Keystream</div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">🎲 ChaCha20 uses 20 rounds of quarter-round operations to generate keystream</div>
+                    </div>
+                `;
+            }
+            // DES/3DES specific
+            else if (stepNameLower.includes('des') || stepNameLower.includes('feistel')) {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 10px; border-radius: 8px;">🔓 Left Half</div>
+                            <div style="font-size: 20px;">⊕</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 10px; border-radius: 8px;">🔑 Subkey</div>
+                            <div style="font-size: 20px;">=</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px; border-radius: 8px;">🔄 New Right Half</div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">🔐 DES uses 16 rounds of Feistel network with 48-bit subkeys</div>
+                    </div>
+                `;
+            }
+            // Blowfish specific
+            else if (stepNameLower.includes('blowfish') || stepNameLower.includes('s-box')) {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px;">
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 10px; border-radius: 8px;">🐡 P-array (18)</div>
+                            <div style="font-size: 20px;">+</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 10px; border-radius: 8px;">📊 S-boxes (4x256)</div>
+                            <div style="font-size: 20px;">=</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px; border-radius: 8px;">🔑 Subkeys</div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">🐡 Blowfish generates 1042 subkeys from the main key</div>
+                    </div>
+                `;
+            }
+            // Default - Show step name (never show wrench icon)
+            else {
+                container.innerHTML = `
+                    <div style="text-align: center;">
+                        <div style="font-size: 32px; margin-bottom: 8px;">🔧</div>
+                        <div style="font-size: 13px; font-weight: 500; margin-bottom: 5px; color: var(--accent-cyan);">${stepName}</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Processing your data securely...</div>
+                    </div>
+                `;
+            }
+        }
+
+        function displaySimulation(title, simulation) {
+            simulationSection.classList.add('active');
+            document.getElementById('simulationTitle').innerHTML = `🔬 ${title}`;
+            const stepsContainer = document.getElementById('simulationStepsGrid');
+            const progressFill = document.getElementById('simProgressFill');
+            const progressText = document.getElementById('simulationProgress');
+            
+            stepsContainer.innerHTML = '';
+            progressFill.style.width = '0%';
+            progressText.textContent = '0% Complete';
+            
+            if (!simulation || !simulation.steps || !Array.isArray(simulation.steps)) {
+                showToast('Invalid simulation data received', 'error');
+                return;
+            }
+            
+            simulation.steps.forEach((step, index) => {
+                const stepCard = document.createElement('div');
+                stepCard.className = 'sim-step-card';
+                stepCard.setAttribute('data-step-index', index);
+                
+                let iconHtml = '<i class="fas fa-cogs"></i>';
+                const stepName = step.name.toLowerCase();
+                if (stepName.includes('input') || stepName.includes('prepare')) iconHtml = '<i class="fas fa-keyboard"></i>';
+                else if (stepName.includes('key') || stepName.includes('generate')) iconHtml = '<i class="fas fa-key"></i>';
+                else if (stepName.includes('pad')) iconHtml = '<i class="fas fa-layer-group"></i>';
+                else if (stepName.includes('cipher') || stepName.includes('encrypt')) iconHtml = '<i class="fas fa-lock"></i>';
+                else if (stepName.includes('tag') || stepName.includes('auth')) iconHtml = '<i class="fas fa-shield-alt"></i>';
+                else if (stepName.includes('output')) iconHtml = '<i class="fas fa-flag-checkered"></i>';
+                else if (stepName.includes('block') || stepName.includes('divide')) iconHtml = '<i class="fas fa-cube"></i>';
+                else if (stepName.includes('decrypt')) iconHtml = '<i class="fas fa-unlock-alt"></i>';
+                else if (stepName.includes('playfair')) iconHtml = '<i class="fas fa-book"></i>';
+                else if (stepName.includes('hill')) iconHtml = '<i class="fas fa-chart-line"></i>';
+                else if (stepName.includes('vigenere')) iconHtml = '<i class="fas fa-font"></i>';
+                else if (stepName.includes('rail')) iconHtml = '<i class="fas fa-train"></i>';
+                else if (stepName.includes('column')) iconHtml = '<i class="fas fa-table"></i>';
+                else if (stepName.includes('rsa')) iconHtml = '<i class="fas fa-key"></i>';
+                else if (stepName.includes('ecc')) iconHtml = '<i class="fas fa-chart-line"></i>';
+                else if (stepName.includes('chacha')) iconHtml = '<i class="fas fa-dice"></i>';
+                else if (stepName.includes('des')) iconHtml = '<i class="fas fa-history"></i>';
+                else if (stepName.includes('blowfish')) iconHtml = '<i class="fas fa-fish"></i>';
+                
+                let dataHTML = '';
+                if (step.data && typeof step.data === 'object' && Object.keys(step.data).length > 0) {
+                    for (const [key, value] of Object.entries(step.data)) {
+                        const label = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                        let displayValue = String(value);
+                        if (displayValue.length > 50) {
+                            displayValue = displayValue.substring(0, 50) + '...';
+                        }
+                        dataHTML += `<div class="sim-data-row"><div class="sim-data-label">${label}:</div><div class="sim-data-value">${displayValue}</div></div>`;
+                    }
+                }
+                if (!dataHTML) {
+                    dataHTML = `<div class="sim-data-row" style="opacity: 0.6; font-style: italic;"><div class="sim-data-label">Status:</div><div class="sim-data-value">Processing step ${step.step}</div></div>`;
+                }
+                
+                const animationId = `visual-anim-${Date.now()}-${index}`;
+                
+                stepCard.innerHTML = `
+                    <div class="sim-step-card-header" onclick="toggleStepBody(${index})">
+                        <div class="sim-step-number">${step.step}</div>
+                        <div class="sim-step-icon">${iconHtml}</div>
+                        <div class="sim-step-name">${step.name}</div>
+                        <div class="sim-step-status" id="stepStatus-${index}">Pending</div>
+                    </div>
+                    <div class="sim-step-body" id="stepBody-${index}">
+                        <div class="sim-step-description">${step.description}</div>
+                        <div class="sim-data-grid">${dataHTML}</div>
+                        <div class="visual-animation" id="${animationId}"></div>
+                    </div>
+                `;
+                stepsContainer.appendChild(stepCard);
+            });
+            
+            simulation.steps.forEach((step, index) => {
+                setTimeout(() => {
+                    const stepCard = document.querySelector(`.sim-step-card[data-step-index="${index}"]`);
+                    if (stepCard) {
+                        stepCard.classList.add('animate');
+                        stepCard.classList.add('active');
+                        const statusEl = document.getElementById(`stepStatus-${index}`);
+                        if (statusEl) {
+                            statusEl.textContent = 'Processing';
+                            statusEl.style.background = 'rgba(0, 229, 255, 0.2)';
+                        }
+                        
+                        const animationId = `visual-anim-${Date.now() - (simulation.steps.length - index) * 500}-${index}`;
+                        const animContainer = stepCard.querySelector('.visual-animation');
+                        if (animContainer) {
+                            createVisualAnimation(step.name, animContainer.id);
+                        }
+                        
+                        const progress = ((index + 1) / simulation.steps.length) * 100;
+                        progressFill.style.width = progress + '%';
+                        progressText.textContent = Math.round(progress) + '% Complete';
+                        
+                        setTimeout(() => {
+                            if (statusEl) {
+                                statusEl.textContent = 'Completed';
+                                statusEl.classList.add('completed');
+                                statusEl.style.background = 'rgba(16, 185, 129, 0.1)';
+                            }
+                            stepCard.classList.remove('active');
+                            stepCard.classList.add('completed');
+                        }, 2000);
+                    }
+                }, index * 2500);
+            });
+            
+            setTimeout(() => {
+                scrollToSimulation();
+            }, 500);
+        }
+
+        function toggleStepBody(index) {
+            const body = document.getElementById(`stepBody-${index}`);
+            if (body) {
+                body.classList.toggle('expanded');
+            }
+        }
+
+        async function runEncryption() {
+            showLoading(true);
+            try {
+                const inputData = await getInputData();
+                currentInputData = inputData;
+                const simResult = await callAPI(`${selectedAlgorithm}-simulate`, inputData);
+                if (!simResult.success) throw new Error(simResult.error);
+                const algorithmNames = { aes: 'AES-GCM', des: 'DES', '3des': '3DES', blowfish: 'Blowfish', chacha20: 'ChaCha20', rsa: 'RSA-OAEP', ecc: 'ECC', playfair: 'Playfair', hill: 'Hill', vigenere: 'Vigenère', railfence: 'Rail Fence', columnar: 'Columnar' };
+                displaySimulation(`${algorithmNames[selectedAlgorithm]} Encryption`, simResult);
+                const encResult = await callAPI(selectedAlgorithm, inputData);
+                if (encResult.success) {
+                    currentResult = encResult;
+                    displayResults(encResult);
+                    showToast('Encryption completed successfully!', 'success');
+                } else throw new Error(encResult.error);
+            } catch (error) {
+                showToast(error.message, 'error');
+                console.error('Encryption error:', error);
+            } finally { showLoading(false); }
+        }
+
+        async function runDecryption() {
+            if (!selectedEncryptedFile) {
+                showToast('Please select an encrypted file first', 'error');
+                return;
+            }
+            showLoading(true);
+            try {
+                const result = await callAPI(`decrypt-${selectedDecryptAlgorithm}`, { encryptedFile: JSON.stringify(selectedEncryptedFile.data) });
+                if (result.success) {
+                    decryptedData = result;
+                    const decryptResultDiv = document.getElementById('decryptResult');
+                    const decryptContent = document.getElementById('decryptResultContent');
+                    let displayText = result.plaintext;
+                    if (!result.isText) displayText = displayText.substring(0, 200) + '... (binary data)';
+                    else if (displayText.length > 500) displayText = displayText.substring(0, 500) + '...';
+                    decryptContent.innerHTML = `<div><strong>✓ Decrypted Successfully</strong></div><div>Original Name: ${result.originalName}</div><div>Size: ${result.size} bytes</div><div>Time: ${result.decryptTime}ms</div><div style="margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid var(--border-color);"><strong>Content:</strong><br><div style="max-height: 150px; overflow-y: auto; font-size: 0.65rem; font-family: monospace;">${displayText}</div></div>`;
+                    decryptResultDiv.style.display = 'block';
+                    showToast('Decryption completed successfully!', 'success');
+                } else showToast(`Decryption failed: ${result.error}`, 'error');
+            } catch (error) { showToast(error.message, 'error'); }
+            finally { showLoading(false); }
+        }
+
+        async function downloadReport() {
+            if (!currentResult) { showToast('No result to download', 'error'); return; }
+            const content = JSON.stringify(currentResult, null, 2);
+            const blob = new Blob([content], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${selectedAlgorithm}_report_${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Report downloaded', 'success');
+        }
+
+        async function downloadEncryptedFile() {
+            if (!currentResult) { showToast('No encrypted data available', 'error'); return; }
+            const encryptedPayload = {
+                ...currentResult,
+                originalName: currentResult.originalName || currentInputData?.name || 'file'
+            };
+            const content = JSON.stringify(encryptedPayload, null, 2);
+            const blob = new Blob([content], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `encrypted_${selectedAlgorithm}_${Date.now()}.enc`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Encrypted file downloaded', 'success');
+        }
+
+        async function downloadDecrypted() {
+            if (!decryptedData) { showToast('No decrypted data to download', 'error'); return; }
+            try {
+                const response = await fetch('/api/download-decrypted', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(decryptedData)
+                });
+                if (!response.ok) throw new Error('Download failed');
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = sanitizeFilename('decrypted_' + (decryptedData.originalName || 'file.txt'));
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('File downloaded', 'success');
+            } catch (error) { showToast(error.message, 'error'); }
+        }
+
+        function handleFileSelect(file) {
+            selectedFile = file;
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatFileSize(file.size);
+            document.getElementById('fileType').textContent = file.type || 'unknown';
+            document.getElementById('fileInfo').style.display = 'block';
+            showToast(`File loaded: ${file.name}`, 'success');
+        }
+
+        function handleEncryptedFileSelect(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const encryptedData = JSON.parse(e.target.result);
+                    selectedEncryptedFile = { file, data: encryptedData };
+                    document.getElementById('encryptedFileName').textContent = file.name;
+                    document.getElementById('encryptedAlgorithm').textContent = encryptedData.algorithm || 'Unknown';
+                    document.getElementById('encryptedFileInfo').style.display = 'block';
+                    
+                    const algoText = encryptedData.algorithm ? encryptedData.algorithm.toLowerCase() : '';
+                    let detectedAlgo = 'aes';
+                    if (algoText.includes('aes')) detectedAlgo = 'aes';
+                    else if (algoText.includes('3des')) detectedAlgo = '3des';
+                    else if (algoText.includes('des')) detectedAlgo = 'des';
+                    else if (algoText.includes('blowfish')) detectedAlgo = 'blowfish';
+                    else if (algoText.includes('chacha')) detectedAlgo = 'chacha20';
+                    else if (algoText.includes('rsa')) detectedAlgo = 'rsa';
+                    else if (algoText.includes('ecc')) detectedAlgo = 'ecc';
+                    else if (algoText.includes('playfair')) detectedAlgo = 'playfair';
+                    else if (algoText.includes('hill')) detectedAlgo = 'hill';
+                    else if (algoText.includes('vigenere')) detectedAlgo = 'vigenere';
+                    else if (algoText.includes('rail')) detectedAlgo = 'railfence';
+                    else if (algoText.includes('columnar')) detectedAlgo = 'columnar';
+                    
+                    selectedDecryptAlgorithm = detectedAlgo;
+                    renderDecryptAlgoGrid();
+                    showToast(`Encrypted file loaded: ${file.name}`, 'success');
+                } catch (error) { showToast('Error reading encrypted file: ' + error.message, 'error'); }
+            };
+            reader.readAsText(file);
+        }
+
+        function switchTab(tab) {
+            const inputCard = document.getElementById('inputCard');
+            const resultsCard = document.getElementById('resultsCard');
+            const comparisonCard = document.getElementById('comparisonCard');
+            const decryptCard = document.getElementById('decryptCard');
+            const algoSection = document.getElementById('algoSection');
+            inputCard.style.display = 'block';
+            resultsCard.style.display = 'none';
+            comparisonCard.style.display = 'none';
+            decryptCard.style.display = 'none';
+            algoSection.style.display = 'block';
+            simulationSection.classList.remove('active');
+            if (tab === 'decrypt') {
+                inputCard.style.display = 'none';
+                algoSection.style.display = 'none';
+                decryptCard.style.display = 'block';
+                document.getElementById('pageTitle').textContent = 'Decryption';
+                document.getElementById('pageDescription').textContent = 'Decrypt your encrypted files';
+            } else if (tab === 'compare') {
+                inputCard.style.display = 'none';
+                algoSection.style.display = 'none';
+                comparisonCard.style.display = 'block';
+                document.getElementById('pageTitle').textContent = 'Algorithm Comparison';
+                document.getElementById('pageDescription').textContent = 'Compare algorithm performance and security';
+                renderComparisonChart();
+            } else {
+                document.getElementById('pageTitle').textContent = 'Encryption Studio';
+                document.getElementById('pageDescription').textContent = 'Secure your data with cryptographic algorithms';
+            }
+        }
+
+        // Event Listeners
+        document.getElementById('encryptBtn').addEventListener('click', runEncryption);
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            document.getElementById('plaintext').value = '';
+            selectedFile = null;
+            document.getElementById('fileInfo').style.display = 'none';
+            showToast('Cleared', 'info');
+        });
+        document.getElementById('downloadReportBtn').addEventListener('click', downloadReport);
+        document.getElementById('downloadEncryptedBtn').addEventListener('click', downloadEncryptedFile);
+        document.getElementById('decryptBtn').addEventListener('click', runDecryption);
+        document.getElementById('clearDecryptBtn').addEventListener('click', () => {
+            selectedEncryptedFile = null;
+            document.getElementById('encryptedFileInfo').style.display = 'none';
+            document.getElementById('decryptResult').style.display = 'none';
+            showToast('Decryption input cleared', 'info');
+        });
+        document.getElementById('downloadDecryptedBtn').addEventListener('click', downloadDecrypted);
+        document.getElementById('backToLanding').addEventListener('click', backToLanding);
+
+        document.querySelectorAll('#modeSwitch .mode-option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                document.querySelectorAll('#modeSwitch .mode-option').forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+                const mode = opt.dataset.mode;
+                document.getElementById('textInputArea').style.display = mode === 'text' ? 'block' : 'none';
+                document.getElementById('fileInputArea').style.display = mode === 'file' ? 'block' : 'none';
+            });
+        });
+
+        const dragZone = document.getElementById('dragZone');
+        const fileInput = document.getElementById('fileInput');
+        dragZone.addEventListener('click', () => fileInput.click());
+        dragZone.addEventListener('dragover', (e) => { e.preventDefault(); dragZone.classList.add('drag-over'); });
+        dragZone.addEventListener('dragleave', () => dragZone.classList.remove('drag-over'));
+        dragZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dragZone.classList.remove('drag-over');
+            if (e.dataTransfer.files.length) handleFileSelect(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', (e) => { if (e.target.files.length) handleFileSelect(e.target.files[0]); });
+
+        const decryptDragZone = document.getElementById('decryptDragZone');
+        const encryptedFileInput = document.getElementById('encryptedFileInput');
+        decryptDragZone.addEventListener('click', () => encryptedFileInput.click());
+        decryptDragZone.addEventListener('dragover', (e) => { e.preventDefault(); decryptDragZone.classList.add('drag-over'); });
+        decryptDragZone.addEventListener('dragleave', () => decryptDragZone.classList.remove('drag-over'));
+        decryptDragZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            decryptDragZone.classList.remove('drag-over');
+            if (e.dataTransfer.files.length) handleEncryptedFileSelect(e.dataTransfer.files[0]);
+        });
+        encryptedFileInput.addEventListener('change', (e) => { if (e.target.files.length) handleEncryptedFileSelect(e.target.files[0]); });
+
+        document.querySelectorAll('.nav-item[data-category]').forEach(item => {
+            item.addEventListener('click', () => {
+                currentCategory = item.dataset.category;
+                renderAlgorithmGrid();
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+            });
+        });
+
+        document.querySelectorAll('.nav-item[data-tab]').forEach(item => {
+            item.addEventListener('click', () => {
+                const tab = item.dataset.tab;
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+                switchTab(tab);
+            });
+        });
+
+        let isDark = true;
+        function toggleTheme() {
+            isDark = !isDark;
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            const icon = isDark ? 'fa-moon' : 'fa-sun';
+            document.querySelectorAll('#appThemeToggle i, #landingThemeToggle i').forEach(el => el.className = `fas ${icon}`);
+            showToast(`${isDark ? 'Dark' : 'Light'} mode activated`, 'info');
+        }
+        document.getElementById('appThemeToggle').addEventListener('click', toggleTheme);
+        document.getElementById('landingThemeToggle').addEventListener('click', toggleTheme);
+
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.querySelector('.main-content');
+            const icon = this.querySelector('i');
+            
+            if (window.innerWidth > 768) {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('full-width');
+                
+                const isCollapsed = sidebar.classList.contains('collapsed');
+                icon.className = isCollapsed ? 'fas fa-compress-alt' : 'fas fa-bars';
+                this.title = isCollapsed ? 'Restore Sidebar' : 'Maximize Workspace';
+                
+                showToast(isCollapsed ? 'Workspace expanded' : 'Sidebar restored', 'info');
+            } else {
+                sidebar.classList.toggle('open');
+                icon.className = sidebar.classList.contains('open') ? 'fas fa-xmark' : 'fas fa-bars';
+            }
+        });
+
+        window.toggleStepBody = toggleStepBody;
+
+        renderAlgorithmGrid();
+        renderDecryptAlgoGrid();
+        createParticles();
+        showToast('Welcome to Crypto Tool Professional Edition', 'success');
+    </script>
+</body>
+</html>
