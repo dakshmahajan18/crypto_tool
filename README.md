@@ -106,7 +106,7 @@ python main.py
 - Binary download capabilities
 - Decryption interface for encrypted files
 - Supports both text and file inputs
-- 12 different encryption algorithms available
+- 10+ different encryption algorithms available
 - Animated educational visualizations:
   - Text-to-hex conversion
   - Block division and XOR operations
@@ -171,7 +171,7 @@ python app.py
 Navigate to `http://localhost:5000`
 
 3. **Features available:**
-   - Choose from 12 algorithms: AES, RSA, DES, 3DES, Blowfish, ChaCha20, ECC, Playfair, Hill, Vigenère, Rail Fence, Columnar
+   - Choose from 10+ algorithms: AES, RSA, DES, 3DES, Blowfish, ChaCha20, ECC, Playfair, Hill, Vigenère, Rail Fence, Columnar
    - Input text or upload files for encryption
    - Click "Encrypt & Run Simulation" to see step-by-step process
    - Click on individual steps to see animated visualizations

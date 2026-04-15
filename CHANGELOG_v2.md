@@ -79,7 +79,7 @@
 - Added type checking support
 
 ### 🎯 Educational Value Enhanced
-- Complete step-by-step simulations for all 12 algorithms
+- Complete step-by-step simulations for all 10+ algorithms
 - Interactive visualizations for complex operations
 - Detailed explanations of cryptographic concepts
 - Historical context for classical ciphers
@@ -92,7 +92,7 @@
 
 ---
 
-**Total Algorithms:** 12 (up from 3 in v1.0)
+**Total Algorithms:** 10+ (up from 3 in v1.0)
 **New Endpoints:** 20 API routes added
 **Code Quality:** Significantly improved with type hints and logging
 **Security:** Production-ready with environment-based configuration
