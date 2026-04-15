@@ -4,7 +4,11 @@
 import json
 import base64
 import sys
-sys.path.insert(0, r'd:\crypto_tool-main')
+import os
+
+# Ensure project root is in path regardless of where the script is called from
+project_root = os.path.abspath(os.path.join(os.path.dirname(__file__)))
+sys.path.insert(0, project_root)
 
 from app import simulate_chacha20, simulate_aes_gcm
 from algorithms.symmetric import generate_chacha20_key, generate_chacha20_nonce

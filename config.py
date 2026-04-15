@@ -16,6 +16,10 @@ PORT = int(os.getenv('PORT', '5000'))
 DEBUG = os.getenv('FLASK_DEBUG', 'False').lower() == 'true'
 SECRET_KEY = os.getenv('SECRET_KEY', 'dev-secret-key-change-in-production')
 
+# Asymmetric Encryption Settings
+RSA_KEY_SIZE = int(os.getenv('RSA_KEY_SIZE', '2048'))
+MAX_RSA_DATA_SIZE = int(os.getenv('MAX_RSA_DATA_SIZE', '190')) # For 2048-bit RSA with OAEP-SHA256
+
 # Rate limiting
 RATE_LIMIT_REQUESTS = int(os.getenv('RATE_LIMIT_REQUESTS', '100'))  # requests per window
 RATE_LIMIT_WINDOW = int(os.getenv('RATE_LIMIT_WINDOW', '60'))  # seconds

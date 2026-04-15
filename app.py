@@ -14,6 +14,7 @@ from cryptography.hazmat.backends import default_backend
 from algorithms import aes, symmetric, classical, ecc
 from cryptography.hazmat.primitives.asymmetric import rsa, padding
 from cryptography.hazmat.primitives import hashes, serialization
+from werkzeug.exceptions import HTTPException
 
 # Configure logging
 logging.basicConfig(
@@ -49,6 +50,22 @@ def check_rate_limit(client_ip: str) -> bool:
     return False
 
 app = Flask(__name__)
+
+# ==================== GLOBAL ERROR HANDLERS ====================
+
+@app.errorhandler(Exception)
+def handle_exception(e):
+    """Handle all unhandled exceptions and return JSON."""
+    if isinstance(e, HTTPException):
+        return jsonify({
+            'success': False,
+            'error': e.description
+        }), e.code
+    logger.error(f"Unhandled Exception: {str(e)}", exc_info=True)
+    return jsonify({
+        'success': False,
+        'error': "Internal server error. Please try again later."
+    }), 500
 
 # Utility function for cross-platform filename sanitization
 def sanitize_filename(filename):
@@ -219,41 +236,30 @@ def simulate_rsa(plaintext_bytes):
     """Simulate RSA-OAEP encryption step by step"""
     steps = []
     
-    MAX_RSA_SIZE = 190
-    
     steps.append({
         'step': 1, 'name': 'Input Validation',
-        'description': 'Verify plaintext size for RSA-2048',
+        'description': f'Verify plaintext size for RSA-{config.RSA_KEY_SIZE}',
         'data': {
             'plaintext_length': len(plaintext_bytes), 
-            'max_allowed': MAX_RSA_SIZE,
+            'max_allowed': config.MAX_RSA_DATA_SIZE,
             'plaintext_preview': plaintext_bytes[:32].hex() + ('...' if len(plaintext_bytes) > 32 else ''),
-            'size_check': 'Valid' if len(plaintext_bytes) <= MAX_RSA_SIZE else 'Too large'
+            'size_check': 'Valid' if len(plaintext_bytes) <= config.MAX_RSA_DATA_SIZE else 'Too large'
         }
     })
     
-    if len(plaintext_bytes) > MAX_RSA_SIZE:
-        steps.append({
-            'step': 2, 'name': 'Error - Data Too Large',
-            'description': f'RSA cannot encrypt data larger than {MAX_RSA_SIZE} bytes',
-            'data': {
-                'error': f'Input size {len(plaintext_bytes)} bytes exceeds maximum {MAX_RSA_SIZE} bytes',
-                'recommendation': 'Use symmetric encryption (AES) for large files'
-            }
-        })
-        return {'steps': steps, 'error': f'RSA can encrypt max {MAX_RSA_SIZE} bytes, got {len(plaintext_bytes)}'}
+    # Input size check is now handled at the API level via validate_encryption_request
     
     keygen_start = time.time()
-    private_key = rsa.generate_private_key(65537, 2048, default_backend())
+    private_key = rsa.generate_private_key(65537, config.RSA_KEY_SIZE, default_backend())
     public_key = private_key.public_key()
     keygen_time = (time.time() - keygen_start) * 1000
     
     steps.append({
         'step': 2, 'name': 'RSA Key Pair Generation',
-        'description': 'Generate 2048-bit RSA public/private key pair',
+        'description': f'Generate {config.RSA_KEY_SIZE}-bit RSA public/private key pair',
         'data': {
-            'key_size': '2048 bits', 'public_exponent': '65537',
-            'generation_time_ms': f"{keygen_time:.2f}", 'key_type': 'RSA-2048'
+            'key_size': f'{config.RSA_KEY_SIZE} bits', 'public_exponent': '65537',
+            'generation_time_ms': f"{keygen_time:.2f}", 'key_type': f'RSA-{config.RSA_KEY_SIZE}'
         }
     })
     
@@ -270,8 +276,8 @@ def simulate_rsa(plaintext_bytes):
         'step': 4, 'name': 'Apply OAEP Padding',
         'description': 'Add randomized padding to plaintext',
         'data': {
-            'original_size': len(plaintext_bytes), 'padded_size': 256,
-            'padding_overhead': 256 - len(plaintext_bytes),
+            'original_size': len(plaintext_bytes), 'padded_size': config.RSA_KEY_SIZE // 8,
+            'padding_overhead': (config.RSA_KEY_SIZE // 8) - len(plaintext_bytes),
             'randomized': 'Yes (secure padding)'
         }
     })
@@ -1008,17 +1014,15 @@ def rsa_endpoint():
     try:
         data = request.json
         input_bytes = base64.b64decode(data['data']) if data['type'] == 'file' else data['data'].encode('utf-8')
-        
-        MAX_RSA_SIZE = 190
-        
-        if len(input_bytes) > MAX_RSA_SIZE:
+                
+        if len(input_bytes) > config.MAX_RSA_DATA_SIZE:
             return jsonify({
                 'success': False, 
-                'error': f'RSA can only encrypt up to {MAX_RSA_SIZE} bytes. Your input is {len(input_bytes)} bytes. For larger files, please use symmetric encryption like AES.'
+                'error': f'RSA can only encrypt up to {config.MAX_RSA_DATA_SIZE} bytes. Your input is {len(input_bytes)} bytes. For larger files, please use symmetric encryption like AES.'
             })
         
         keygen_start = time.time()
-        private_key = rsa.generate_private_key(65537, 2048, default_backend())
+        private_key = rsa.generate_private_key(65537, config.RSA_KEY_SIZE, default_backend())
         public_key = private_key.public_key()
         keygen_time = (time.time() - keygen_start) * 1000
         
@@ -1055,12 +1059,11 @@ def rsa_simulate():
     try:
         data = request.json
         input_bytes = base64.b64decode(data['data']) if data['type'] == 'file' else data['data'].encode('utf-8')
-        
-        MAX_RSA_SIZE = 190
-        if len(input_bytes) > MAX_RSA_SIZE:
+
+        if len(input_bytes) > config.MAX_RSA_DATA_SIZE:
             return jsonify({
                 'success': False, 
-                'error': f'RSA can only encrypt up to {MAX_RSA_SIZE} bytes. Your input is {len(input_bytes)} bytes.'
+                'error': f'RSA can only encrypt up to {config.MAX_RSA_DATA_SIZE} bytes. Your input is {len(input_bytes)} bytes.'
             })
         
         result = simulate_rsa(input_bytes)
@@ -2148,15 +2151,14 @@ def download_rsa_binary():
     try:
         data = request.json
         input_bytes = base64.b64decode(data['data']) if data['type'] == 'file' else data['data'].encode('utf-8')
-        
-        MAX_RSA_SIZE = 190
-        if len(input_bytes) > MAX_RSA_SIZE:
+
+        if len(input_bytes) > config.MAX_RSA_DATA_SIZE:
             return jsonify({
                 'success': False, 
-                'error': f'RSA can only encrypt up to {MAX_RSA_SIZE} bytes. Your input is {len(input_bytes)} bytes.'
+                'error': f'RSA can only encrypt up to {config.MAX_RSA_DATA_SIZE} bytes. Your input is {len(input_bytes)} bytes.'
             }), 400
         
-        private_key = rsa.generate_private_key(65537, 2048, default_backend())
+        private_key = rsa.generate_private_key(65537, config.RSA_KEY_SIZE, default_backend())
         public_key = private_key.public_key()
         
         encrypted_data = public_key.encrypt(input_bytes, padding.OAEP(
@@ -2576,14 +2578,21 @@ def download_decrypted():
 @app.route('/health', methods=['GET'])
 def health_check():
     """Health check endpoint for monitoring."""
+    # Filter for base encryption endpoints, excluding simulations, decryptions, and downloads
+    routes = [
+        str(rule) for rule in app.url_map.iter_rules() 
+        if '/api/' in str(rule) 
+        and '-simulate' not in str(rule) 
+        and 'decrypt' not in str(rule)
+        and 'download' not in str(rule)
+    ]
+    algos = sorted(list(set([r.split('/')[-1].upper() for r in routes])))
+
     return jsonify({
         'status': 'healthy',
         'version': '2.0.0',
         'timestamp': time.time(),
-        'algorithms': [
-            'AES-GCM', 'RSA-OAEP', 'DES', '3DES', 'Blowfish', 'ChaCha20',
-            'ECC/ECIES', 'Playfair', 'Hill', 'Vigenère', 'Rail Fence', 'Columnar'
-        ]
+        'algorithms': algos
     })
 
 def main():
