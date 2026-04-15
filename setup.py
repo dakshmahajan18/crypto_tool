@@ -26,7 +26,7 @@ setup(
     python_requires=">=3.8",
     entry_points={
         'console_scripts': [
-            'crypto-tool=crypto_web_app:main',
+            'crypto-tool=app:main',
         ],
     },
 )

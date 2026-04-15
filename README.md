@@ -20,7 +20,7 @@ python test_crypto.py
 python test_new_algorithms.py
 
 # Start the web application
-python crypto_web_app.py
+python app.py
 # Then open http://localhost:5000 in your browser
 
 # OR run the command-line interface
@@ -164,7 +164,7 @@ Or install individually:
 
 1. **Start the Flask server:**
 ```bash
-python crypto_web_app.py
+python app.py
 ```
 
 2. **Open your browser:**

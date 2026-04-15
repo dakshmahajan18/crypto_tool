@@ -9,7 +9,7 @@ import re
 import logging
 import numpy as np
 from collections import defaultdict
-import time
+import config
 from cryptography.hazmat.backends import default_backend
 from algorithms import aes, symmetric, classical, ecc
 from cryptography.hazmat.primitives.asymmetric import rsa, padding
@@ -24,8 +24,6 @@ logger = logging.getLogger(__name__)
 
 # Rate limiting storage (in production, use Redis or similar)
 rate_limit_store = defaultdict(list)
-RATE_LIMIT_REQUESTS = 100  # requests per window
-RATE_LIMIT_WINDOW = 60  # seconds
 
 def check_rate_limit(client_ip: str) -> bool:
     """
@@ -41,11 +39,11 @@ def check_rate_limit(client_ip: str) -> bool:
     # Clean old requests
     rate_limit_store[client_ip] = [
         req_time for req_time in rate_limit_store[client_ip]
-        if current_time - req_time < RATE_LIMIT_WINDOW
+        if current_time - req_time < config.RATE_LIMIT_WINDOW
     ]
     
     # Check if under limit
-    if len(rate_limit_store[client_ip]) < RATE_LIMIT_REQUESTS:
+    if len(rate_limit_store[client_ip]) < config.RATE_LIMIT_REQUESTS:
         rate_limit_store[client_ip].append(current_time)
         return True
     return False
@@ -2588,7 +2586,7 @@ def health_check():
         ]
     })
 
-if __name__ == '__main__':
+def main():
     logger.info("🔐 Crypto Tool Server Starting...")
     logger.info(f"Open: http://{config.HOST}:{config.PORT}")
     # Use environment variable for debug mode (default to False for security)
@@ -2596,3 +2594,6 @@ if __name__ == '__main__':
     if debug_mode:
         logger.warning("⚠️  DEBUG MODE ENABLED - Not recommended for production!")
     app.run(debug=debug_mode, host=config.HOST, port=config.PORT)
+
+if __name__ == '__main__':
+    main()

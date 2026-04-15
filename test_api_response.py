@@ -6,7 +6,7 @@ import base64
 import sys
 sys.path.insert(0, r'd:\crypto_tool-main')
 
-from crypto_web_app import simulate_chacha20, simulate_aes_gcm
+from app import simulate_chacha20, simulate_aes_gcm
 from algorithms.symmetric import generate_chacha20_key, generate_chacha20_nonce
 
 # Test ChaCha20
