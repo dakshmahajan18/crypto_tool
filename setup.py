@@ -4,7 +4,7 @@ from setuptools import setup, find_packages
 setup(
     name="crypto_tool",
     version="2.0.0",
-    description="Comprehensive cryptography tool with multiple encryption algorithms",
+    description="Professional cryptographic algorithm simulator and educational tool v2.0",
     packages=find_packages(),
     install_requires=[
         "cryptography>=41.0.0",
