@@ -63,7 +63,7 @@ def _optional_api_key_and_rate_limit():
         provided = request.headers.get('X-API-Key') or request.args.get('api_key')
         if provided != api_key:
             return jsonify({'success': False, 'error': 'Unauthorized: invalid or missing X-API-Key'}), 401
-    if request.path.startswith('/api/') and not check_rate_limit(request.remote_addr or 'local'):
+    if not app.config.get('TESTING') and request.path.startswith('/api/') and not check_rate_limit(request.remote_addr or 'local'):
         return jsonify({'success': False, 'error': 'Rate limit exceeded'}), 429
 
 
@@ -120,8 +120,8 @@ def after_request(response):
 
 @app.before_request
 def before_request():
-    """Apply rate limiting to API endpoints."""
-    if request.method == 'OPTIONS':
+    """Apply rate limiting to API endpoints (skipped during TESTING)."""
+    if request.method == 'OPTIONS' or app.config.get('TESTING'):
         return None
     if request.path.startswith('/api/'):
         client_ip = request.remote_addr or 'unknown'
@@ -1006,6 +1006,7 @@ def aes_endpoint():
         
         return jsonify({
             'success': True,
+            'algorithm': 'AES',
             'originalName': data.get('name', 'data'),
             'originalSize': data.get('size', len(input_bytes)),
             'encryptedSize': len(ciphertext),
@@ -2017,9 +2018,9 @@ def decrypt_endpoint():
         if 'encryptedFile' in data and isinstance(data['encryptedFile'], str):
             data = json.loads(data['encryptedFile'])
             
-        algorithm = data['algorithm']
+        algorithm = data.get('algorithm', '')
         
-        if algorithm == 'AES':
+        if algorithm in ('AES', 'AES-GCM', 'AES-256-GCM'):
             ciphertext = base64.b64decode(data['ciphertext'])
             key = bytes.fromhex(data['key'])
             iv = bytes.fromhex(data['iv'])
@@ -2069,14 +2070,14 @@ def decrypt_endpoint():
             cipher = classical.HillCipher(key_matrix)
             plaintext = cipher.decrypt(ciphertext).encode('utf-8')
             
-        elif algorithm == 'Vigenere':
+        elif algorithm in ('Vigenere', 'Vigenère'):
             ciphertext = data['ciphertext']
             key = data['key']
             
             cipher = classical.VigenereCipher(key)
             plaintext = cipher.decrypt(ciphertext).encode('utf-8')
             
-        elif algorithm == 'Double Rail Fence':
+        elif algorithm in ('Double Rail Fence', 'Rail Fence'):
             ciphertext = data['ciphertext']
             rails1 = int(data['rails1'])
             rails2 = int(data['rails2'])
@@ -2084,7 +2085,7 @@ def decrypt_endpoint():
             cipher = classical.DoubleRailFenceCipher(rails1, rails2)
             plaintext = cipher.decrypt(ciphertext).encode('utf-8')
             
-        elif algorithm == 'Double Columnar Transposition':
+        elif algorithm in ('Double Columnar Transposition', 'Columnar'):
             ciphertext = data['ciphertext']
             key1 = data['key1']
             key2 = data['key2']
@@ -2092,7 +2093,7 @@ def decrypt_endpoint():
             cipher = classical.DoubleColumnarTransposition(key1, key2)
             plaintext = cipher.decrypt(ciphertext).encode('utf-8')
             
-        elif algorithm == 'RSA':
+        elif algorithm in ('RSA', 'RSA-OAEP'):
             ciphertext = base64.b64decode(data['ciphertext'])
             private_key = serialization.load_pem_private_key(
                 data['private_key'].encode('utf-8'), password=None, backend=default_backend()

@@ -1167,7 +1167,7 @@
 
             <div class="simulation-section" id="simulationSection">
                 <div class="simulation-header">
-                    <h3 class="simulation-title" id="simulationTitle">🔬 Encryption Simulation</h3>
+                    <h3 class="simulation-title" id="simulationTitle"><i class="fas fa-microscope"></i> Encryption Simulation</h3>
                     <span class="simulation-progress" id="simulationProgress">0% Complete</span>
                 </div>
                 <div class="progress-bar">
@@ -1223,38 +1223,29 @@
         // Algorithm Database
         const algorithmData = {
             symmetric: [
-                { id: 'aes', name: 'AES-GCM', icon: '🔒', speed: 9, security: 9, type: 'Modern', description: 'Fast, authenticated symmetric encryption with 256-bit keys' },
-                { id: 'des', name: 'DES', icon: '🔐', speed: 5, security: 3, type: 'Legacy', description: 'Classic 56-bit block cipher (educational only)' },
-                { id: '3des', name: '3DES', icon: '🔏', speed: 4, security: 5, type: 'Legacy', description: 'Triple DES for enhanced legacy security' },
-                { id: 'blowfish', name: 'Blowfish', icon: '🐡', speed: 7, security: 6, type: 'Classic', description: 'Fast block cipher with variable key length' },
-                { id: 'chacha20', name: 'ChaCha20', icon: '🎲', speed: 9, security: 8, type: 'Modern', description: 'High-speed stream cipher for mobile devices' }
+                { id: 'aes', name: 'AES-GCM', icon: '<i class="fas fa-lock"></i>', speed: 9, security: 9, type: 'Modern', description: 'Fast, authenticated symmetric encryption with 256-bit keys' },
+                { id: 'des', name: 'DES', icon: '<i class="fas fa-shield-alt"></i>', speed: 5, security: 3, type: 'Legacy', description: 'Classic 56-bit block cipher (educational only)' },
+                { id: '3des', name: '3DES', icon: '<i class="fas fa-key"></i>', speed: 4, security: 5, type: 'Legacy', description: 'Triple DES for enhanced legacy security' },
+                { id: 'blowfish', name: 'Blowfish', icon: '<i class="fas fa-cubes"></i>', speed: 7, security: 6, type: 'Classic', description: 'Fast block cipher with variable key length' },
+                { id: 'chacha20', name: 'ChaCha20', icon: '<i class="fas fa-stream"></i>', speed: 9, security: 8, type: 'Modern', description: 'High-speed stream cipher for mobile devices' }
             ],
             asymmetric: [
-                { id: 'rsa', name: 'RSA-OAEP', icon: '🗝️', speed: 2, security: 8, type: 'Standard', description: 'Public-key encryption for secure key exchange' },
-                { id: 'ecc', name: 'ECC', icon: '🔑', speed: 4, security: 9, type: 'Modern', description: 'Elliptic curve cryptography with smaller keys' }
+                { id: 'rsa', name: 'RSA-OAEP', icon: '<i class="fas fa-user-secret"></i>', speed: 2, security: 8, type: 'Standard', description: 'Public-key encryption for secure key exchange' },
+                { id: 'ecc', name: 'ECC', icon: '<i class="fas fa-project-diagram"></i>', speed: 4, security: 9, type: 'Modern', description: 'Elliptic curve cryptography with smaller keys' }
             ],
             classical: [
-                { id: 'playfair', name: 'Playfair', icon: '📝', speed: 8, security: 2, type: 'Historical', description: 'Digraph substitution cipher (educational)' },
-                { id: 'hill', name: 'Hill', icon: '⛰️', speed: 7, security: 3, type: 'Historical', description: 'Matrix-based encryption using linear algebra' },
-                { id: 'vigenere', name: 'Vigenère', icon: '🔤', speed: 8, security: 2, type: 'Historical', description: 'Polyalphabetic substitution cipher' },
-                { id: 'railfence', name: 'Rail Fence', icon: '🚂', speed: 8, security: 2, type: 'Historical', description: 'Transposition cipher with zigzag pattern' },
-                { id: 'columnar', name: 'Columnar', icon: '📊', speed: 6, security: 3, type: 'Historical', description: 'Columnar transposition cipher' }
+                { id: 'playfair', name: 'Playfair', icon: '<i class="fas fa-th"></i>', speed: 8, security: 2, type: 'Historical', description: 'Digraph substitution cipher (educational)' },
+                { id: 'hill', name: 'Hill', icon: '<i class="fas fa-border-all"></i>', speed: 7, security: 3, type: 'Historical', description: 'Matrix-based encryption using linear algebra' },
+                { id: 'vigenere', name: 'Vigenère', icon: '<i class="fas fa-font"></i>', speed: 8, security: 2, type: 'Historical', description: 'Polyalphabetic substitution cipher' },
+                { id: 'railfence', name: 'Rail Fence', icon: '<i class="fas fa-wave-square"></i>', speed: 8, security: 2, type: 'Historical', description: 'Transposition cipher with zigzag pattern' },
+                { id: 'columnar', name: 'Columnar', icon: '<i class="fas fa-columns"></i>', speed: 6, security: 3, type: 'Historical', description: 'Columnar transposition cipher' }
             ]
         };
 
         const allAlgorithms = [
-            { id: 'aes', name: 'AES-GCM', icon: '🔒', type: 'Symmetric' },
-            { id: 'des', name: 'DES', icon: '🔐', type: 'Symmetric' },
-            { id: '3des', name: '3DES', icon: '🔏', type: 'Symmetric' },
-            { id: 'blowfish', name: 'Blowfish', icon: '🐡', type: 'Symmetric' },
-            { id: 'chacha20', name: 'ChaCha20', icon: '🎲', type: 'Symmetric' },
-            { id: 'rsa', name: 'RSA-OAEP', icon: '🗝️', type: 'Asymmetric' },
-            { id: 'ecc', name: 'ECC', icon: '🔑', type: 'Asymmetric' },
-            { id: 'playfair', name: 'Playfair', icon: '📝', type: 'Classical' },
-            { id: 'hill', name: 'Hill', icon: '⛰️', type: 'Classical' },
-            { id: 'vigenere', name: 'Vigenère', icon: '🔤', type: 'Classical' },
-            { id: 'railfence', name: 'Rail Fence', icon: '🚂', type: 'Classical' },
-            { id: 'columnar', name: 'Columnar', icon: '📊', type: 'Classical' }
+            ...algorithmData.symmetric.map(a => ({ ...a, type: 'Symmetric' })),
+            ...algorithmData.asymmetric.map(a => ({ ...a, type: 'Asymmetric' })),
+            ...algorithmData.classical.map(a => ({ ...a, type: 'Classical' }))
         ];
 
         let currentCategory = 'symmetric';
@@ -1276,8 +1267,8 @@
         function showToast(message, type = 'info') {
             const toast = document.createElement('div');
             toast.className = 'toast';
-            const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
-            toast.innerHTML = `${icons[type] || 'ℹ️'} ${message}`;
+            const icons = { success: '<i class="fas fa-check-circle"></i>', error: '<i class="fas fa-times-circle"></i>', info: '<i class="fas fa-info-circle"></i>', warning: '<i class="fas fa-exclamation-triangle"></i>' };
+            toast.innerHTML = `${icons[type] || '<i class="fas fa-info-circle"></i>'} ${message}`;
             toastContainer.appendChild(toast);
             setTimeout(() => toast.remove(), 3000);
         }
@@ -1503,11 +1494,11 @@
                 container.innerHTML = `
                     <div style="text-align: center;">
                         <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px;">
-                            <div style="background: rgba(0, 229, 255, 0.2); padding: 12px; border-radius: 10px; font-family: monospace;">📝 "Hello World"</div>
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 12px; border-radius: 10px; font-family: monospace;">"Hello World"</div>
                             <div style="font-size: 24px;">→</div>
-                            <div style="background: rgba(124, 58, 237, 0.3); padding: 12px; border-radius: 10px; font-family: monospace;">🔢 48 65 6C 6C 6F</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 12px; border-radius: 10px; font-family: monospace;">48 65 6C 6C 6F</div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">📌 Converting your text into numbers that computers can understand</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Converting your text into numbers that computers can understand</div>
                     </div>
                 `;
             }
@@ -1520,10 +1511,10 @@
                         <div style="display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 10px;">
                             <i class="fas fa-key" style="font-size: 48px; animation: spinKey 2s linear infinite; color: var(--accent-cyan);"></i>
                             <div style="background: rgba(0,0,0,0.3); padding: 10px 15px; border-radius: 10px; font-family: monospace;">
-                                🔑 Secret Key: <span style="color: var(--accent-cyan);">a7f3e8d9c2b1...</span>
+                                Secret Key: <span style="color: var(--accent-cyan);">a7f3e8d9c2b1...</span>
                             </div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">🔐 Generating a unique random key to lock your data</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Generating a unique random key to lock your data</div>
                     </div>
                 `;
             }
@@ -1533,8 +1524,8 @@
                 container.innerHTML = `
                     <div style="text-align: center;">
                         <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px;">
-                            <div style="background: linear-gradient(135deg, #667eea, #764ba2); width: 100px; height: 80px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 11px;">📦 64 bytes</div>
-                            <div style="font-size: 24px;">✂️</div>
+                            <div style="background: linear-gradient(135deg, #667eea, #764ba2); width: 100px; height: 80px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 11px;">64 bytes</div>
+                            <div style="font-size: 24px;"><i class="fas fa-cut"></i></div>
                             <div style="display: flex; gap: 8px;">
                                 <div style="background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)); width: 45px; height: 80px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 9px;">16B</div>
                                 <div style="background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)); width: 45px; height: 80px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 9px;">16B</div>
@@ -1542,7 +1533,7 @@
                                 <div style="background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)); width: 45px; height: 80px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 9px;">16B</div>
                             </div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">✂️ Splitting large data into smaller blocks for processing</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);"><i class="fas fa-cut"></i> Splitting large data into smaller blocks for processing</div>
                     </div>
                 `;
             }
@@ -1553,10 +1544,10 @@
                     <div style="text-align: center;">
                         <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px;">
                             <i class="fas fa-cogs" style="font-size: 36px; color: var(--accent-cyan); animation: spinKey 2s linear infinite;"></i>
-                            <div style="background: rgba(124, 58, 237, 0.3); padding: 10px; border-radius: 8px;">⚙️ Initializing Cipher</div>
-                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px; border-radius: 8px;">✅ Ready for Encryption</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 10px; border-radius: 8px;">Initializing Cipher</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px; border-radius: 8px;">Ready for Encryption</div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">🔧 Setting up the encryption engine with your key and settings</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Setting up the encryption engine with your key and settings</div>
                     </div>
                 `;
             }
@@ -1568,13 +1559,13 @@
                 container.innerHTML = `
                     <div style="text-align: center;">
                         <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px;">
-                            <div style="background: rgba(0, 229, 255, 0.2); padding: 10px 15px; border-radius: 8px;">🔓 "Hello"</div>
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 10px 15px; border-radius: 8px;">"Hello"</div>
                             <div style="font-size: 20px;">⊕</div>
-                            <div style="background: rgba(124, 58, 237, 0.3); padding: 10px 15px; border-radius: 8px;">🔑 "X7k2"</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 10px 15px; border-radius: 8px;">"X7k2"</div>
                             <div style="font-size: 20px;">→</div>
-                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px 15px; border-radius: 8px; animation: glowGreen 1s ease;">🔒 "8F#m"</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px 15px; border-radius: 8px; animation: glowGreen 1s ease;">"8F#m"</div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">🔒 Scrambling your data with the secret key (XOR operation)</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Scrambling your data with the secret key (XOR operation)</div>
                     </div>
                 `;
             }
@@ -1586,10 +1577,10 @@
                         <div style="display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 10px;">
                             <i class="fas fa-shield-alt" style="font-size: 48px; animation: shieldPulse 1s ease infinite; color: var(--accent-green);"></i>
                             <div style="background: rgba(16, 185, 129, 0.2); padding: 10px 15px; border-radius: 8px; font-family: monospace;">
-                                🏷️ Fingerprint: a3f8e2c1b9d4...
+                                Fingerprint: a3f8e2c1b9d4...
                             </div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">🛡️ Creating a unique fingerprint to detect tampering</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Creating a unique fingerprint to detect tampering</div>
                     </div>
                 `;
             }
@@ -1600,15 +1591,15 @@
                 container.innerHTML = `
                     <div style="text-align: center;">
                         <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
-                            <div style="background: rgba(0, 229, 255, 0.2); padding: 8px 12px; border-radius: 8px;">🔑 Key</div>
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 8px 12px; border-radius: 8px;">Key</div>
                             <div style="font-size: 20px;">+</div>
-                            <div style="background: rgba(124, 58, 237, 0.2); padding: 8px 12px; border-radius: 8px;">🔒 Data</div>
+                            <div style="background: rgba(124, 58, 237, 0.2); padding: 8px 12px; border-radius: 8px;">Data</div>
                             <div style="font-size: 20px;">+</div>
-                            <div style="background: rgba(16, 185, 129, 0.2); padding: 8px 12px; border-radius: 8px;">🏷️ Tag</div>
+                            <div style="background: rgba(16, 185, 129, 0.2); padding: 8px 12px; border-radius: 8px;">Tag</div>
                             <div style="font-size: 20px;">→</div>
-                            <div style="background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)); padding: 12px 20px; border-radius: 12px; font-weight: bold;">📦 Encrypted File</div>
+                            <div style="background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)); padding: 12px 20px; border-radius: 12px; font-weight: bold;">Encrypted File</div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">✅ Packaging all components into the final encrypted file</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Packaging all components into the final encrypted file</div>
                     </div>
                 `;
             }
@@ -1618,13 +1609,13 @@
                 container.innerHTML = `
                     <div style="text-align: center;">
                         <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px;">
-                            <div style="background: rgba(239, 68, 68, 0.3); padding: 10px 15px; border-radius: 8px;">🔒 "8F#m"</div>
+                            <div style="background: rgba(239, 68, 68, 0.3); padding: 10px 15px; border-radius: 8px;">"8F#m"</div>
                             <div style="font-size: 20px;">→</div>
-                            <div style="background: rgba(124, 58, 237, 0.3); padding: 10px 15px; border-radius: 8px;">🔑 "X7k2"</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 10px 15px; border-radius: 8px;">"X7k2"</div>
                             <div style="font-size: 20px;">→</div>
-                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px 15px; border-radius: 8px; animation: unlockGlow 1s ease;">🔓 "Hello"</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px 15px; border-radius: 8px; animation: unlockGlow 1s ease;">"Hello"</div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">🔓 Using the secret key to unlock and restore your original data</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Using the secret key to unlock and restore your original data</div>
                     </div>
                 `;
             }
@@ -1635,13 +1626,13 @@
                 container.innerHTML = `
                     <div style="text-align: center;">
                         <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px;">
-                            <div style="background: rgba(0, 229, 255, 0.2); padding: 10px; border-radius: 8px;">📦 150 bytes</div>
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 10px; border-radius: 8px;">150 bytes</div>
                             <div style="font-size: 20px;">+</div>
-                            <div style="background: rgba(245, 158, 11, 0.3); padding: 10px; border-radius: 8px; animation: pulseOrange 1s ease infinite;">🧩 106 bytes padding</div>
+                            <div style="background: rgba(245, 158, 11, 0.3); padding: 10px; border-radius: 8px; animation: pulseOrange 1s ease infinite;">106 bytes padding</div>
                             <div style="font-size: 20px;">=</div>
-                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px; border-radius: 8px;">📦 256 bytes</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px; border-radius: 8px;">256 bytes</div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">🛡️ Adding padding to make data the correct size for encryption</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Adding padding to make data the correct size for encryption</div>
                     </div>
                 `;
             }
@@ -1650,13 +1641,13 @@
                 container.innerHTML = `
                     <div style="text-align: center;">
                         <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
-                            <div style="background: rgba(0, 229, 255, 0.2); padding: 8px; border-radius: 8px;">🔤 "HELLO"</div>
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 8px; border-radius: 8px;">"HELLO"</div>
                             <div style="font-size: 20px;">→</div>
-                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px; border-radius: 8px;">📊 5x5 Grid</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px; border-radius: 8px;">5x5 Grid</div>
                             <div style="font-size: 20px;">→</div>
-                            <div style="background: rgba(16, 185, 129, 0.3); padding: 8px; border-radius: 8px;">🔒 "ECNX"</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 8px; border-radius: 8px;">"ECNX"</div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">📝 Playfair encrypts letter pairs using a keyword-generated 5x5 grid</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Playfair encrypts letter pairs using a keyword-generated 5x5 grid</div>
                     </div>
                 `;
             }
@@ -1665,13 +1656,13 @@
                 container.innerHTML = `
                     <div style="text-align: center;">
                         <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
-                            <div style="background: rgba(0, 229, 255, 0.2); padding: 8px; border-radius: 8px;">🔢 [7,4,11]</div>
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 8px; border-radius: 8px;">[7,4,11]</div>
                             <div style="font-size: 20px;">×</div>
-                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px; border-radius: 8px;">📊 [[3,3],[2,5]]</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px; border-radius: 8px;">[[3,3],[2,5]]</div>
                             <div style="font-size: 20px;">=</div>
-                            <div style="background: rgba(16, 185, 129, 0.3); padding: 8px; border-radius: 8px;">🔒 [11,23,15]</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 8px; border-radius: 8px;">[11,23,15]</div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">⛰️ Hill cipher uses matrix multiplication to encrypt text blocks (mod 26)</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Hill cipher uses matrix multiplication to encrypt text blocks (mod 26)</div>
                     </div>
                 `;
             }
@@ -1687,7 +1678,7 @@
                             <div style="font-size: 20px;">=</div>
                             <div style="background: rgba(16, 185, 129, 0.3); padding: 8px; border-radius: 8px;">Z (25)</div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">🔤 Vigenère shifts each letter by a keyword letter (polyalphabetic substitution)</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Vigenère shifts each letter by a keyword letter (polyalphabetic substitution)</div>
                     </div>
                 `;
             }
@@ -1698,11 +1689,11 @@
                         <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
                             <div style="background: rgba(0, 229, 255, 0.2); padding: 8px; border-radius: 8px;">HELLO WORLD</div>
                             <div style="font-size: 20px;">→</div>
-                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px; border-radius: 8px;">🚂 Rail 1: H O L<br>Rail 2: E L W R D<br>Rail 3: L O</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px; border-radius: 8px;">Rail 1: H O L<br>Rail 2: E L W R D<br>Rail 3: L O</div>
                             <div style="font-size: 20px;">→</div>
                             <div style="background: rgba(16, 185, 129, 0.3); padding: 8px; border-radius: 8px;">HOLELWRDLO</div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">🚂 Rail Fence writes text in a zigzag pattern across multiple rails</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Rail Fence writes text in a zigzag pattern across multiple rails</div>
                     </div>
                 `;
             }
@@ -1713,11 +1704,11 @@
                         <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
                             <div style="background: rgba(0, 229, 255, 0.2); padding: 8px; border-radius: 8px;">HELLO WORLD</div>
                             <div style="font-size: 20px;">→</div>
-                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px; border-radius: 8px;">📊 Grid by Columns<br>Key: HACK</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px; border-radius: 8px;">Grid by Columns<br>Key: HACK</div>
                             <div style="font-size: 20px;">→</div>
                             <div style="background: rgba(16, 185, 129, 0.3); padding: 8px; border-radius: 8px;">LOELHLWRD</div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">📊 Columnar transposition rearranges text by reading columns in keyword order</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Columnar transposition rearranges text by reading columns in keyword order</div>
                     </div>
                 `;
             }
@@ -1727,9 +1718,9 @@
                     <div style="text-align: center;">
                         <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
                             <i class="fas fa-search" style="font-size: 36px; animation: pulse 1s ease infinite; color: var(--accent-cyan);"></i>
-                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px 12px; border-radius: 8px; font-family: monospace;">🔍 Finding large primes: 15485863...</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px 12px; border-radius: 8px; font-family: monospace;">Finding large primes: 15485863...</div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">🔢 RSA requires very large prime numbers for secure key generation</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">RSA requires very large prime numbers for secure key generation</div>
                     </div>
                 `;
             }
@@ -1739,9 +1730,9 @@
                     <div style="text-align: center;">
                         <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
                             <i class="fas fa-chart-line" style="font-size: 36px; color: var(--accent-cyan);"></i>
-                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px 12px; border-radius: 8px; font-family: monospace;">📈 y² = x³ + ax + b</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 8px 12px; border-radius: 8px; font-family: monospace;">y² = x³ + ax + b</div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">📈 Elliptic curve cryptography uses advanced mathematics for security</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Elliptic curve cryptography uses advanced mathematics for security</div>
                     </div>
                 `;
             }
@@ -1750,13 +1741,13 @@
                 container.innerHTML = `
                     <div style="text-align: center;">
                         <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px;">
-                            <div style="background: rgba(0, 229, 255, 0.2); padding: 10px; border-radius: 8px;">🎲 ChaCha20 State</div>
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 10px; border-radius: 8px;">ChaCha20 State</div>
                             <div style="font-size: 20px;">→</div>
-                            <div style="background: rgba(124, 58, 237, 0.3); padding: 10px; border-radius: 8px; animation: spinKey 2s linear infinite;">🔄 Quarter Rounds</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 10px; border-radius: 8px; animation: spinKey 2s linear infinite;">Quarter Rounds</div>
                             <div style="font-size: 20px;">→</div>
-                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px; border-radius: 8px;">🔑 Keystream</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px; border-radius: 8px;">Keystream</div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">🎲 ChaCha20 uses 20 rounds of quarter-round operations to generate keystream</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">ChaCha20 uses 20 rounds of quarter-round operations to generate keystream</div>
                     </div>
                 `;
             }
@@ -1765,13 +1756,13 @@
                 container.innerHTML = `
                     <div style="text-align: center;">
                         <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px;">
-                            <div style="background: rgba(0, 229, 255, 0.2); padding: 10px; border-radius: 8px;">🔓 Left Half</div>
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 10px; border-radius: 8px;">Left Half</div>
                             <div style="font-size: 20px;">⊕</div>
-                            <div style="background: rgba(124, 58, 237, 0.3); padding: 10px; border-radius: 8px;">🔑 Subkey</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 10px; border-radius: 8px;">Subkey</div>
                             <div style="font-size: 20px;">=</div>
-                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px; border-radius: 8px;">🔄 New Right Half</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px; border-radius: 8px;">New Right Half</div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">🔐 DES uses 16 rounds of Feistel network with 48-bit subkeys</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">DES uses 16 rounds of Feistel network with 48-bit subkeys</div>
                     </div>
                 `;
             }
@@ -1780,13 +1771,13 @@
                 container.innerHTML = `
                     <div style="text-align: center;">
                         <div style="display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 10px;">
-                            <div style="background: rgba(0, 229, 255, 0.2); padding: 10px; border-radius: 8px;">🐡 P-array (18)</div>
+                            <div style="background: rgba(0, 229, 255, 0.2); padding: 10px; border-radius: 8px;">P-array (18)</div>
                             <div style="font-size: 20px;">+</div>
-                            <div style="background: rgba(124, 58, 237, 0.3); padding: 10px; border-radius: 8px;">📊 S-boxes (4x256)</div>
+                            <div style="background: rgba(124, 58, 237, 0.3); padding: 10px; border-radius: 8px;">S-boxes (4x256)</div>
                             <div style="font-size: 20px;">=</div>
-                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px; border-radius: 8px;">🔑 Subkeys</div>
+                            <div style="background: rgba(16, 185, 129, 0.3); padding: 10px; border-radius: 8px;">Subkeys</div>
                         </div>
-                        <div style="font-size: 11px; color: var(--text-secondary);">🐡 Blowfish generates 1042 subkeys from the main key</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Blowfish generates 1042 subkeys from the main key</div>
                     </div>
                 `;
             }
@@ -1794,7 +1785,7 @@
             else {
                 container.innerHTML = `
                     <div style="text-align: center;">
-                        <div style="font-size: 32px; margin-bottom: 8px;">🔧</div>
+                        <div style="font-size: 32px; margin-bottom: 8px;"><i class="fas fa-cog"></i></div>
                         <div style="font-size: 13px; font-weight: 500; margin-bottom: 5px; color: var(--accent-cyan);">${stepName}</div>
                         <div style="font-size: 11px; color: var(--text-secondary);">Processing your data securely...</div>
                     </div>
@@ -1804,7 +1795,7 @@
 
         function displaySimulation(title, simulation) {
             simulationSection.classList.add('active');
-            document.getElementById('simulationTitle').innerHTML = `🔬 ${title}`;
+            document.getElementById('simulationTitle').innerHTML = `<i class="fas fa-microscope"></i> ${title}`;
             const stepsContainer = document.getElementById('simulationStepsGrid');
             const progressFill = document.getElementById('simProgressFill');
             const progressText = document.getElementById('simulationProgress');
@@ -2280,9 +2271,9 @@
                 <button class="tk-tab" data-tab="pki">PKI / TOTP / Vault</button>
                 <button class="tk-tab" data-tab="v5">MPC / HSM / WebCrypto</button>
                 <button class="tk-tab" data-tab="v6">FROST / Course / Tools</button>
-                <button class="tk-tab" onclick="toggleTheme()" style="margin-left:auto;">🌓 Theme</button>
+                <button class="tk-tab" onclick="toggleTheme()" style="margin-left:auto;"><i class="fas fa-adjust"></i> Theme</button>
                 <button class="tk-tab" onclick="openCmdPalette()">⌘K Search</button>
-                <button class="tk-tab" onclick="exportLabReport()">📄 Export MD</button>
+                <button class="tk-tab" onclick="exportLabReport()"><i class="fas fa-file-export"></i> Export MD</button>
             </div>
 
             <!-- HASH / KDF / ENCODE -->
@@ -2498,7 +2489,8 @@
                     <div class="tk-card">
                         <h4>Advanced AEAD, FPE, Paillier &amp; BIP-39</h4>
                         <input class="tk-input" id="v4AdvIn" value="4111111111111111">
-                        <button class="tk-btn" onclick="tkPost('/api/v4/ciphers/fpe', {text: val('v4AdvIn')}, 'v4AdvOut')">FPE Encrypt</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/ciphers/fpe', {text: val('v4AdvIn'), decrypt:false}, 'v4AdvOut')">FPE Encrypt</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/ciphers/fpe', {text: val('v4AdvIn'), decrypt:true}, 'v4AdvOut')">FPE Decrypt</button>
                         <button class="tk-btn" onclick="tkPost('/api/v4/ciphers/aead', {algorithm:'ascon128', text: val('v4AdvIn')}, 'v4AdvOut')">Ascon-128</button>
                         <button class="tk-btn" onclick="tkPost('/api/v4/ciphers/paillier', {m1:42, m2:58}, 'v4AdvOut')">Paillier Homomorphic</button>
                         <button class="tk-btn" onclick="tkPost('/api/v4/ciphers/bip39', {words:12}, 'v4AdvOut')">BIP-39 HD Wallet</button>

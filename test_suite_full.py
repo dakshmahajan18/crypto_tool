@@ -387,6 +387,7 @@ def test_property_based_fuzzing_roundtrips():
 
 
 def test_v6_flask_endpoints():
+    app.config["TESTING"] = True
     client = app.test_client()
     for path, payload in [
         ("/api/v6/frost-dkg", {}),
@@ -409,6 +410,17 @@ def test_v6_flask_endpoints():
         assert resp.get_json()["success"] is True
 
     assert client.get("/api/v6/course").status_code == 200
+
+    # Verify all 12 core encrypt/decrypt algorithms work via both /api/decrypt-<algo> and /api/decrypt
+    import json
+    for algo in ("aes", "des", "3des", "blowfish", "chacha20", "rsa", "ecc", "playfair", "hill", "vigenere", "railfence", "columnar"):
+        enc = client.post(f"/api/{algo}", json={"data": "HELLO WORLD", "type": "text", "name": "test.txt", "size": 11}).get_json()
+        assert enc["success"] is True, f"{algo} encrypt failed: {enc}"
+        assert enc.get("algorithm"), f"{algo} missing 'algorithm' field"
+        d1 = client.post(f"/api/decrypt-{algo}", json={"encryptedFile": json.dumps(enc)}).get_json()
+        d2 = client.post("/api/decrypt", json={"encryptedFile": json.dumps(enc)}).get_json()
+        assert d1["success"] is True, f"/api/decrypt-{algo} failed: {d1}"
+        assert d2["success"] is True, f"/api/decrypt failed for {algo}: {d2}"
 
     # Edge-case validation: malformed inputs should return 400, never 500
     for bad_path, bad_body in [
