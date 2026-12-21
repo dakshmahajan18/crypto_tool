@@ -1,374 +1,277 @@
-# Crypto Tool - Interactive Cryptographic Algorithm Simulator (v3.0)
+# Crypto Tool
 
-A comprehensive educational cryptographic tool and toolkit built with Python that provides interactive visualizations, step-by-step simulations, cryptanalysis, post-quantum demos, steganography, and a full REST API.
+An interactive cryptographic simulator, security analysis lab, and REST API built with Python and Flask. The project combines step-by-step algorithm visualizations, modern AEAD and asymmetric ciphers, post-quantum simulations, zero-knowledge proofs, multi-party computation, cryptanalysis and attack demonstrations, steganography, PKI tooling, and client-side WebCrypto in a single unified codebase.
 
-**✨ Version 3.0 Update:** Added Hashing/HMAC/KDFs, Encodings, Digital Signatures (Ed25519, ECDSA, RSA-PSS), Key Exchange (X25519, ECDH), JWT & X.509 Inspector, Post-Quantum Cryptography (ML-KEM, ML-DSA), Block Mode Visualizer (ECB vs CBC vs CTR vs GCM), Cryptanalysis & Cipher Crackers, Steganography (PNG LSB & Zero-Width Text), Key Manager & Hybrid Encryption, Avalanche & Benchmarks, `.ctool` Envelopes & Batch ZIP, CTF Lab, OpenAPI `/docs`, and CLI subcommands!
+---
 
-## 🚀 Quick Start
+## Table of Contents
 
-```bash
-# Clone the repository
-cd crypto_tool
+1. [Features Overview](#features-overview)
+2. [Quick Start](#quick-start)
+3. [Command-Line Interface](#command-line-interface)
+4. [REST API Reference](#rest-api-reference)
+5. [Deployment (Vercel and Docker)](#deployment-vercel-and-docker)
+6. [Project Structure](#project-structure)
+7. [Testing](#testing)
+8. [Security Notes](#security-notes)
+9. [License](#license)
 
-# Install dependencies
-pip install -r requirements.txt
+---
 
-# Run tests to verify everything works
-python test_crypto.py
-python test_new_algorithms.py
-python test_api_response.py
-python test_toolkit_v3.py
+## Features Overview
 
-# Start the web application
-python app.py
-# Then open http://localhost:5000 in your browser (API docs at http://localhost:5000/docs)
+### Symmetric, Asymmetric, and Specialized Ciphers
+- **Modern AEAD & Symmetric**: AES-256-GCM, AES-256-CBC, AES-256-CTR, AES-ECB (educational comparison), AES-256-CCM, AES-SIV (nonce-misuse resistant), ChaCha20, ChaCha20-Poly1305, XChaCha20-Poly1305, Salsa20, Ascon-128 (NIST SP 800-232), Camellia, Blowfish, DES, 3DES, RC4, Serpent, and Twofish.
+- **Asymmetric & Key Exchange**: RSA-OAEP (2048-bit), ECC/ECIES (`secp256r1`), X25519, ECDH, and Hybrid RSA + AES-GCM encryption.
+- **Format-Preserving & Homomorphic**: Feistel-based Format-Preserving Encryption (FPE) and Paillier additive homomorphic encryption.
+- **Classical Ciphers**: Playfair, Hill (2x2 matrix), Vigenere, Double Rail Fence, Double Columnar Transposition, Caesar, ROT13, Atbash, Affine, Beaufort, Autokey, Enigma, ADFGVX, Bifid, Four-Square, Scytale, Baconian, and Homophonic substitution.
 
-# OR run the command-line interface
-python main.py
-python main.py hash "hello" --algo sha256
-```
+### Hashing, KDFs, Signatures, PKI, and Identity
+- **Hashing & MACs**: MD5, SHA-1, SHA-256, SHA-512, SHA3-256, SHA3-512, BLAKE2b, BLAKE2s, BLAKE3-style parallel chunk tree hash, and HMAC.
+- **Key Derivation & Wallets**: Argon2id, PBKDF2-HMAC-SHA256, scrypt, HKDF, and BIP-39 mnemonic + HD seed derivation.
+- **Encodings**: Base64, Base32, Base58, Hex, Binary, URL encoding, and Morse code.
+- **Digital Signatures & Certificates**: Ed25519, ECDSA (including RFC 6979 deterministic nonces), RSA-PSS, MuSig-style signature aggregation, JWT creation/inspection, 3-tier PKI chain builder (Root CA, Intermediate CA, Leaf CSR/Certificate), OpenSSH Ed25519 keygen/fingerprints, ASCII-armored PGP inspection, RFC 3161 timestamping, RFC 9421 HTTP Message Signatures, and RFC 6238 TOTP/HOTP.
+- **WebAuthn & Virtual HSM**: WebAuthn/FIDO2 `authData` inspector and a Virtual HSM (`PKCS#11`-style non-exportable key slots with 3-attempt PIN lockout).
 
-## 🎯 Features
+### Post-Quantum, Protocols, Threshold Crypto, ZKP, and MPC
+- **Post-Quantum Cryptography**: ML-KEM, ML-DSA, Hybrid `X25519 + ML-KEM-768` (with optional `liboqs`/`oqs` detection), SPHINCS+ (WOTS+ demo), and Falcon-512 compact simulation.
+- **Protocol Simulators**: TLS 1.3 1-RTT handshake, unauthenticated Diffie-Hellman MitM attack, Signal Double Ratchet, and Noise Protocol (`Noise_XX_25519_AESGCM_SHA256`).
+- **Threshold & Zero-Knowledge**: Shamir's Secret Sharing (`GF(2^521 - 1)`), 2-of-3 Threshold Schnorr signatures, FROST-style Distributed Key Generation (DKG), Schnorr ZK identification, Pedersen homomorphic commitments with bit-decomposition range proofs, R1CS arithmetic circuits (`f(x) = x^3 + x + 5`), Merkle trees, Verifiable Random Functions (VRF), RSA accumulators, and pairing-style IBE/BLS demos.
+- **Multi-Party Computation (MPC)**: 1-out-of-2 Oblivious Transfer and Yao's Garbled Circuit 4-bit Millionaires' comparator.
 
-### 🔐 Supported Cryptographic Algorithms
+### Cryptanalysis, Attack Lab, and Security Auditing
+- **Attack Demonstrations**: AES-CBC PKCS#7 Padding Oracle attack, Stream/CTR nonce reuse XOR recovery, ECDSA `secp256r1` nonce ($k$) reuse private-key recovery, SHA-256 length extension attack, RSA $e=3$ / common modulus / Wiener / Hastad broadcast attacks, Bleichenbacher PKCS#1 v1.5 oracle demo, differential cryptanalysis on a 4-round toy SPN, JWT `alg:none` and weak secret cracking, and constant-time (`hmac.compare_digest`) vs. naive `==` timing comparison.
+- **Auditing & Analysis**: Entropy, Index of Coincidence, frequency analysis, Kasiski/Friedman key-length estimation, substitution hill-climbing solver, known-plaintext XOR recovery, PRNG quality testing (Chi-square and autocorrelation), 2D Gauss lattice basis reduction, automated Enigma rotor cracker, secret/key-policy scanner, X.509 policy auditor, binary Shannon entropy heatmap, and Unicode homoglyph detector.
 
-#### Modern Symmetric Ciphers
-1. **AES-256-GCM (Advanced Encryption Standard)**
-   - Symmetric encryption with Galois/Counter Mode
-   - 256-bit key size for maximum security
-   - Built-in authentication tag for data integrity
-   - Step-by-step visualization of encryption process
+### Media, Vault, Pipeline, and Web UI
+- **Steganography & Media**: PNG LSB steganography and steganalysis, zero-width text steganography, WAV LSB and spectrogram tone steganography, GIF89a comment steganography, PNG/JPEG/PDF/DOCX metadata sanitization, 3-pass DoD 5220.22-M file shredder, chunked AES-GCM streaming encryption, `.ctool` self-describing envelopes, batch ZIP encryption, and split archives.
+- **Visualizers & Developer Tools**: AES-128 round-by-round 4x4 state matrix inspector, RSA modular exponentiation and ECC point-addition visualizer, `GF(2^8)` finite field calculator, bit-diff viewer, cipher comparison matrix, multi-language code snippet generator, CyberChef-style operation pipeline, Argon2id + AES-GCM encrypted vault, interactive course, CTF lab with SQLite scoreboard, and client-side `SubtleCrypto` mode.
 
-2. **DES (Data Encryption Standard)** 🆕
-   - Classic 56-bit symmetric cipher
-   - Educational implementation with step-by-step simulation
-   - Shows Feistel network structure
+---
 
-3. **3DES (Triple DES)** 🆕
-   - Enhanced DES with triple encryption
-   - 168-bit effective key strength
-   - Demonstrates EDE (Encrypt-Decrypt-Encrypt) mode
-
-4. **Blowfish** 🆕
-   - Fast symmetric block cipher
-   - Variable key length (4-56 bytes)
-   - Shows P-array and S-box generation
-
-5. **ChaCha20** 🆕
-   - Modern stream cipher
-   - 256-bit key, very fast
-   - No padding required
-
-#### Asymmetric Ciphers
-6. **RSA-OAEP (RSA with OAEP Padding)**
-   - Asymmetric encryption with 2048-bit keys
-   - Optimal Asymmetric Encryption Padding (OAEP)
-   - Public/private key pair generation
-   - Detailed visualization of key generation and encryption
-
-7. **ECC (Elliptic Curve Cryptography)** 🆕
-   - Uses ECIES (Elliptic Curve Integrated Encryption Scheme)
-   - 256-bit elliptic curve (secp256r1)
-   - Perfect forward secrecy
-   - Combines ECDH + KDF + AES-GCM
-
-#### Classical Ciphers (Educational)
-8. **Playfair Cipher** 🆕
-   - 5×5 matrix-based substitution
-   - Digraph encryption
-   - Historical cipher with educational value
-
-9. **Hill Cipher** 🆕
-   - Matrix-based encryption using linear algebra
-   - 2×2 matrix multiplication (mod 26)
-   - Demonstrates mathematical cryptography
-
-10. **Vigenère Cipher** 🆕
-    - Polyalphabetic substitution cipher
-    - Variable-length keyword
-    - Classic cryptography algorithm
-
-11. **Double Rail Fence Cipher** 🆕
-    - Transposition cipher with zigzag pattern
-    - Two-pass encryption
-    - Classic steganographic technique
-
-12. **Double Columnar Transposition** 🆕
-    - Two-pass columnar transposition
-    - Uses two keywords
-    - World War era cipher
-
-### 🎨 Three Interface Modes
-
-#### 1. **Web Application** (Recommended)
-- Beautiful gradient UI with interactive animations
-- Real-time step-by-step algorithm visualization
-- File upload and encryption support
-- Binary download capabilities
-- Decryption interface for encrypted files
-- Supports both text and file inputs
-- 10+ different encryption algorithms available
-- Animated educational visualizations:
-  - Text-to-hex conversion
-  - Block division and XOR operations
-  - Feistel network structure (DES/3DES)
-  - S-box and P-array generation (Blowfish)
-  - Matrix operations (Hill cipher)
-  - Transposition patterns (Rail Fence, Columnar)
-  - Elliptic curve cryptography (ECC)
-  - And much more!
-
-#### 2. **GUI Simulator** (Tkinter)
-- Desktop application with colorful output
-- Interactive AES encryption/decryption
-- Real-time step visualization
-- Copy-paste friendly interface
-
-#### 3. **Command-Line Interface**
-- Quick encryption/decryption operations
-- Base64 encoded output
-- Detailed step-by-step console output
-- Perfect for scripting and automation
-
-## 🚀 Getting Started
+## Quick Start
 
 ### Prerequisites
 
 - Python 3.8 or higher
-- pip (Python package manager)
+- `pip`
 
 ### Installation
 
-1. **Clone the repository:**
 ```bash
 git clone https://github.com/mehaln/crypto_tool.git
 cd crypto_tool
-```
 
-2. **Create a virtual environment (recommended):**
-```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+
+pip install -r requirements.txt
 ```
 
-3. **Install dependencies:**
-```bashpip install -r requirements.txt
-```
+### Running the Web Application
 
-Or install individually:
-```bashpip install cryptography flask
-```
-
-## 📖 Usage
-
-### Web Application (Recommended)
-
-1. **Start the Flask server:**
 ```bash
 python app.py
 ```
 
-2. **Open your browser:**
-Navigate to `http://localhost:5000`
+Open `http://localhost:5000` in your browser. Interactive API documentation is available at `http://localhost:5000/docs`, and the OpenAPI 3.0 specification is served at `http://localhost:5000/api/openapi.json`.
 
-3. **Features available:**
-   - Choose from 10+ algorithms: AES, RSA, DES, 3DES, Blowfish, ChaCha20, ECC, Playfair, Hill, Vigenère, Rail Fence, Columnar
-   - Input text or upload files for encryption
-   - Click "Encrypt & Run Simulation" to see step-by-step process
-   - Click on individual steps to see animated visualizations
-   - Download encrypted files or text results
-   - Use the decryption interface to decrypt files
+### Desktop GUI Simulator
 
-### GUI Simulator
-
-1. **Launch the GUI:**
 ```bash
 python main.py
+# Select option 2 to launch the Tkinter GUI simulator
 ```
-
-2. **Select option 2** for GUI Simulation
-
-3. **Features:**
-   - Enter text in the input field
-   - Click "Start Simulation"
-   - Watch color-coded step-by-step encryption
-   - See decryption process in real-time
-
-### Command-Line Interface
-
-1. **Launch CLI:**
-```bash
-python main.py
-```
-
-2. **Select option 1** for Command-line Simulation
-
-3. **Follow the prompts** to enter text and see encryption/decryption
-
-## 🔌 API Endpoints
-
-The web application exposes RESTful API endpoints for programmatic access:
-
-### Modern Symmetric Cipher Endpoints
-- `POST /api/aes` & `/api/aes-simulate` - AES-256-GCM encryption & simulation
-- `POST /api/des` & `/api/des-simulate` 🆕 - DES encryption & simulation
-- `POST /api/3des` & `/api/3des-simulate` 🆕 - Triple DES encryption & simulation
-- `POST /api/blowfish` & `/api/blowfish-simulate` 🆕 - Blowfish encryption & simulation
-- `POST /api/chacha20` & `/api/chacha20-simulate` 🆕 - ChaCha20 encryption & simulation
-
-### Asymmetric Cipher Endpoints
-- `POST /api/rsa` & `/api/rsa-simulate` - RSA-OAEP encryption & simulation
-- `POST /api/ecc` & `/api/ecc-simulate` 🆕 - ECC/ECIES encryption & simulation
-
-### Classical Cipher Endpoints 🆕
-- `POST /api/playfair` & `/api/playfair-simulate` - Playfair cipher encryption & simulation
-- `POST /api/hill` & `/api/hill-simulate` - Hill cipher encryption & simulation
-- `POST /api/vigenere` & `/api/vigenere-simulate` - Vigenère cipher encryption & simulation
-- `POST /api/railfence` & `/api/railfence-simulate` - Double Rail Fence encryption & simulation
-- `POST /api/columnar` & `/api/columnar-simulate` - Double Columnar Transposition encryption & simulation
-
-### Utility Endpoints
-- `POST /api/decrypt` - Universal decryption endpoint (supports all algorithms)
-- `GET /docs` & `GET /api/openapi.json` - Interactive API documentation & OpenAPI 3.0 spec
-
-### Toolkit v3.0 Endpoints (`/api/toolkit/*`)
-- `POST /api/toolkit/hash` & `/api/toolkit/hmac` - Hashing (`MD5`, `SHA-1`, `SHA-256`, `SHA-512`, `SHA3-256/512`, `BLAKE2b/2s`) & HMAC verification
-- `POST /api/toolkit/kdf` & `/api/toolkit/encode` - Key derivation (`Argon2id`, `PBKDF2`, `scrypt`, `HKDF`) & encodings (`Base64/32/58`, `Hex`, `Binary`, `URL`, `Morse`)
-- `POST /api/toolkit/sign/keygen`, `/api/toolkit/sign`, `/api/toolkit/verify` - `Ed25519`, `ECDSA`, `RSA-PSS` signatures
-- `POST /api/toolkit/kex`, `/api/toolkit/jwt`, `/api/toolkit/x509` - `X25519`/`ECDH` key exchange, JWT & X.509 certificate inspector
-- `POST /api/toolkit/pqc/kem` & `/api/toolkit/pqc/dsa` - Post-Quantum `ML-KEM` & `ML-DSA` simulations
-- `POST /api/toolkit/classical-extra` & `/api/toolkit/mode-visualizer` - `Caesar`, `ROT13`, `Atbash`, `Affine`, `Beaufort`, `Autokey`, `Enigma`, and ECB/CBC/CTR/GCM visual comparison
-- `POST /api/toolkit/identify` & `/api/toolkit/crack` - Entropy/IoC/frequency analysis, hash/ciphertext ID, and Caesar/Vigenère/Rail Fence crackers
-- `POST /api/toolkit/stego/text` & `/api/toolkit/stego/image` - Zero-width text & PNG LSB steganography
-- `POST /api/toolkit/password-strength`, `/api/toolkit/random`, `/api/toolkit/key-inspect`, `/api/toolkit/hybrid` - Key management, CSPRNG & hybrid encryption
-- `POST /api/toolkit/avalanche`, `/api/toolkit/benchmark` - 1-bit avalanche effect & live cipher benchmarks
-- `POST /api/toolkit/envelope`, `/api/toolkit/batch-zip`, `GET/POST /api/toolkit/ctf` - `.ctool` self-describing envelopes, batch ZIP encryption & CTF challenges
-
-## 📁 Project Structure
-
-```
-crypto_tool/
-├── main.py                    # Interactive CLI/GUI + argparse subcommands (hash, identify, crack, benchmark, server)
-├── app.py                     # Flask web application
-├── toolkit_routes.py          # v3.0 Toolkit Flask Blueprint + OpenAPI /docs
-├── crypto_frontend.html       # Web UI with animations + Crypto Toolkit v3.0 Studio
-├── config.py                  # Configuration settings
-├── setup.py                   # Package installation
-├── README.md                  # This file
-├── CHANGELOG_v2.md            # Version 2.0 changelog
-├── test_crypto.py             # Original algorithm tests
-├── test_new_algorithms.py     # v2.0 algorithm tests
-├── test_api_response.py       # Simulation API response tests
-├── test_toolkit_v3.py         # v3.0 toolkit & API tests
-├── algorithms/
-│   ├── __init__.py
-│   ├── aes.py                 # AES-CBC/GCM implementation
-│   ├── symmetric.py           # DES, 3DES, Blowfish, ChaCha20
-│   ├── classical.py           # Playfair, Hill, Vigenère, Rail Fence, Columnar
-│   ├── ecc.py                 # ECC/ECIES implementation
-│   ├── hashing.py             # Hashes, HMAC, KDFs (Argon2id/PBKDF2/scrypt/HKDF), Encodings
-│   ├── signatures.py          # Ed25519, ECDSA, RSA-PSS, X25519/ECDH, JWT, X.509
-│   ├── pqc.py                 # Post-Quantum ML-KEM & ML-DSA simulations
-│   └── modes_and_ciphers.py   # Mode Visualizer, ChaCha20-Poly1305, Camellia, RC4, Enigma, etc.
-├── identification/
-│   ├── __init__.py
-│   └── analyzer.py            # Entropy, IoC, frequency analysis, hash/cipher ID & crackers
-├── simulation/
-│   ├── __init__.py
-│   ├── simulator.py           # Command-line simulator
-│   └── gui_simulator.py       # Tkinter GUI simulator
-└── utils/
-    ├── __init__.py
-    ├── key_generator.py       # Cryptographic key generation
-    ├── file_handler.py        # File I/O utilities
-    ├── file_crypto.py         # File encryption utilities
-    ├── steganography.py       # PNG LSB & zero-width text steganography
-    ├── key_manager.py         # Password strength, CSPRNG, PEM/JWK, hybrid encryption
-    ├── benchmarks.py          # Avalanche effect & throughput benchmarks
-    ├── envelope.py            # .ctool self-describing envelope & batch ZIP encryption
-    └── ctf_lab.py             # Interactive CTF challenges
-```
-
-## 🎓 Educational Value
-
-This tool is designed for:
-- **Students** learning cryptography concepts
-- **Educators** teaching encryption algorithms
-- **Developers** understanding crypto implementations
-- **Security enthusiasts** exploring algorithm internals
-
-### What You'll Learn
-
-**Modern Cryptography:**
-- How AES block cipher modes work (CBC, GCM)
-- RSA key generation and OAEP padding
-- DES and 3DES Feistel network structure
-- Blowfish S-box and P-array generation
-- ChaCha20 stream cipher operations
-- Elliptic curve cryptography (ECC/ECIES)
-- Authenticated encryption with GCM mode
-- Difference between symmetric and asymmetric encryption
-
-**Classical Cryptography:**
-- Playfair cipher digraph substitution
-- Hill cipher matrix operations
-- Vigenère polyalphabetic substitution
-- Rail Fence transposition patterns
-- Columnar transposition techniques
-
-**Security Concepts:**
-- Padding schemes (PKCS7, OAEP)
-- Key derivation functions (KDF)
-- Authentication tags and integrity
-- Perfect forward secrecy (ECC)
-
-## 🔒 Security Notes
-
-⚠️ **Important:** This tool is designed for **educational purposes only**. 
-
-- Do not use for production-level encryption
-- Debug mode is disabled by default (`FLASK_DEBUG=False` in `config.py`)
-- Keys are generated randomly for demonstration and not stored in a persistent vault
-- This is a learning tool, not a security product
-
-For production use, always:
-- Use established cryptographic libraries
-- Follow current security best practices
-- Implement proper key management
-- Use hardware security modules where appropriate
-
-## 🛠️ Technologies Used
-
-- **Python 3.8+** - Core programming language
-- **Flask** - Web framework for REST API
-- **cryptography** - Industry-standard cryptographic primitives
-- **NumPy** - Mathematical operations for Hill cipher 🆕
-- **Tkinter** - GUI framework (built-in)
-- **HTML/CSS/JavaScript** - Frontend with Canvas animations
-
-## 🤝 Contributing
-
-Contributions are welcome! Feel free to:
-- Report bugs
-- Suggest new features
-- Add more algorithms
-- Improve visualizations
-- Enhance documentation
-
-## 📝 License
-
-This project is open-source and available for educational use.
-
-## 👤 Author
-
-**ByteAryan**
-
-## 🙏 Acknowledgments
-
-- Built using the `cryptography` library by the Python Cryptographic Authority
-- Inspired by the need for better cryptography education tools
-- Animations designed to make complex concepts accessible
 
 ---
 
-**Made with ❤️ for the cryptography community**
+## Command-Line Interface
+
+`main.py` provides both an interactive mode (when invoked with no arguments) and scriptable subcommands (supporting `--stdin` / `"-"` where applicable):
+
+```bash
+# Hashing and encodings
+python main.py hash "hello" --algo sha256
+echo -n "hello" | python main.py hash - --algo blake2b
+
+# AES-256-GCM encryption and decryption
+python main.py encrypt "Sensitive payload"
+python main.py decrypt <ciphertext_hex> --key-hex <key_hex> --iv-hex <iv_hex> --tag-hex <tag_hex>
+
+# Key generation, signing, and verification
+python main.py keygen --algo ed25519
+python main.py keygen --algo ssh
+python main.py sign "message" --key-file private.pem --algo ed25519
+python main.py verify "message" --sig-b64 <sig> --pub-file public.pem --algo ed25519
+
+# Shamir's Secret Sharing and TOTP
+python main.py sss split --secret "MasterKey" -n 5 -k 3
+python main.py sss combine --shares "1:..." "2:..." "3:..."
+python main.py totp
+
+# Pipeline, Attack Lab, Steganography, and Analysis
+python main.py pipeline "hello" --steps '[{"op":"caesar","params":{"shift":3}},{"op":"base64_encode"}]'
+python main.py attack ecdsa-k
+python main.py stego hide "Visible cover text" --secret "hidden"
+python main.py identify "48656c6c6f"
+python main.py crack "KHOOR ZRUOG" --cipher caesar
+python main.py benchmark --size 4096
+
+# Encrypted folder sync and shell completion
+python main.py sync encrypt ./plain_dir ./encrypted_dir
+python main.py completion --shell zsh
+```
+
+---
+
+## REST API Reference
+
+### Core Cipher & Utility Endpoints
+
+| Category | Endpoints | Description |
+| --- | --- | --- |
+| Symmetric | `POST /api/aes`, `/api/des`, `/api/3des`, `/api/blowfish`, `/api/chacha20` | Encrypt text or uploaded files (each has a matching `*-simulate`, `/api/decrypt-*`, and `/api/download-*-binary` route) |
+| Asymmetric | `POST /api/rsa`, `/api/ecc` | RSA-OAEP and ECC/ECIES encryption, simulation, decryption, and binary download |
+| Classical | `POST /api/playfair`, `/api/hill`, `/api/vigenere`, `/api/railfence`, `/api/columnar` | Classical cipher encryption, simulation, decryption, and binary download |
+| Utility | `POST /api/decrypt`, `GET /health`, `GET /docs`, `GET /api/openapi.json` | Universal decryption, health check, Swagger-style UI, and OpenAPI schema |
+
+### Toolkit Endpoints (`/api/toolkit/*`)
+
+| Group | Endpoints |
+| --- | --- |
+| Hashing, KDF & Encoding | `POST /api/toolkit/hash`, `/api/toolkit/hmac`, `/api/toolkit/kdf`, `/api/toolkit/encode` |
+| Signatures, KEX & PKI | `POST /api/toolkit/sign/keygen`, `/api/toolkit/sign`, `/api/toolkit/verify`, `/api/toolkit/kex`, `/api/toolkit/jwt`, `/api/toolkit/x509` |
+| Post-Quantum & Modes | `POST /api/toolkit/pqc/kem`, `/api/toolkit/pqc/dsa`, `/api/toolkit/classical-extra`, `GET/POST /api/toolkit/mode-visualizer` |
+| Cryptanalysis & Stego | `POST /api/toolkit/identify`, `/api/toolkit/crack`, `/api/toolkit/stego/text`, `/api/toolkit/stego/image` |
+| Keys, Envelopes & CTF | `POST /api/toolkit/password-strength`, `GET/POST /api/toolkit/random`, `POST /api/toolkit/key-inspect`, `/api/toolkit/hybrid`, `/api/toolkit/avalanche`, `GET/POST /api/toolkit/benchmark`, `POST /api/toolkit/envelope`, `/api/toolkit/batch-zip`, `GET/POST /api/toolkit/ctf` |
+
+### Extended Lab Endpoints (`/api/v4/*`, `/api/v5/*`, `/api/v6/*`)
+
+| Group | Endpoints |
+| --- | --- |
+| Protocols | `POST /api/v4/protocols/tls13`, `dh-mitm`, `double-ratchet`, `noise-xx` |
+| Threshold & ZKP | `POST /api/v4/sss/split`, `sss/combine`, `threshold-sig`, `zkp/schnorr`, `zkp/pedersen`, `/api/v5/zkp/r1cs`, `/api/v6/frost-dkg` |
+| Advanced Ciphers & PQC | `POST /api/v4/ciphers/aead`, `fpe`, `paillier`, `bip39`, `classical`, `/api/v5/pqc/hybrid`, `merkle`, `vrf`, `accumulator`, `musig`, `ciphers/serpent-twofish`, `/api/v6/ibe-bls`, `ope`, `pqc/sphincs-falcon`, `rfc6979`, `blake3-tree` |
+| Attack Lab & Auditing | `POST /api/v4/attacks/*` (`padding-oracle`, `nonce-reuse`, `ecdsa-k-reuse`, `length-extension`, `rsa`, `jwt`, `timing`), `/api/v4/analyze/*` (`kasiski`, `hill-climb`, `hash-crack`, `prng`), `/api/v5/audit/*` (`secrets`, `bleichenbacher`, `lattice`, `enigma-crack`, `x509`), `/api/v6/cryptanalysis/differential`, `wiener-hastad`, `vuln-oracle`, `entropy-heatmap` |
+| MPC, WebAuthn & HSM | `POST /api/v5/mpc/ot`, `mpc/garbled`, `webauthn/inspect`, `hsm` |
+| PKI, Vault & Tools | `POST /api/v4/pki/chain`, `ssh/keygen`, `pgp/inspect`, `totp`, `/api/v4/vault/*`, `pipeline`, `visualize/aes-rounds`, `visualize/math`, `GET /api/v4/comparison-matrix`, `POST /api/v4/snippets`, `/api/v4/media/wav-stego`, `media/qr`, `POST /api/v5/timestamp`, `GET/POST /api/v5/scoreboard`, `spot-bug`, `GET /api/v5/stream/progress`, `GET/POST /api/v6/course`, `room/<id>`, `POST /api/v6/homoglyphs`, `gf256`, `bit-diff`, `rfc9421` |
+
+### Optional Security Middleware
+
+- Set `CRYPTO_TOOL_API_KEY` in the environment to require an `X-API-Key` header (or `api_key` query parameter) on all `/api/*` endpoints.
+- Rate limiting and CORS headers are enabled on API routes via `app.py` and `config.py`.
+
+---
+
+## Deployment (Vercel and Docker)
+
+### Vercel Serverless Deployment
+
+The repository includes `vercel.json`, `api/index.py`, and `.vercelignore`:
+- All incoming routes are mapped to `api/index.py` via `@vercel/python`.
+- Ephemeral state (`.vault.ctool` and `.ctool_scoreboard.db`) defaults to `tempfile.gettempdir()` (`/tmp`) so the application operates cleanly on Vercel's read-only filesystem.
+- Tests, `.venv/`, Tkinter GUI files, and Docker configuration are excluded from the deployment bundle via `.vercelignore`.
+
+### Docker
+
+```bash
+docker compose up --build
+```
+
+This builds the image from `Dockerfile` (Python 3.12-slim + Gunicorn) and exposes port `5000`.
+
+---
+
+## Project Structure
+
+```text
+crypto_tool/
+├── api/
+│   └── index.py               # Vercel serverless WSGI entrypoint
+├── app.py                     # Flask application, core cipher routes, security middleware
+├── toolkit_routes.py          # Unified Flask Blueprint (/api/toolkit/*, /api/v4/*, /api/v5/*, /api/v6/*, /docs)
+├── main.py                    # Interactive CLI/GUI launcher and argparse subcommands
+├── crypto_frontend.html       # Single-page Web UI, visualizations, command palette, and WebCrypto lab
+├── config.py                  # Application configuration and rate-limit defaults
+├── setup.py                   # Package setup (crypto-tool and ctool console scripts)
+├── requirements.txt           # Python dependencies
+├── vercel.json                # Vercel routing configuration
+├── .vercelignore              # Vercel deployment exclusions
+├── Dockerfile                 # Container image definition
+├── docker-compose.yml         # Container service configuration
+├── test_suite_full.py         # Unified pytest suite (protocols, ZKP, MPC, attacks, fuzzing, API)
+├── test_toolkit_v3.py         # Toolkit v3.0 functional and API tests
+├── test_crypto.py             # Core AES-CBC/GCM tests
+├── test_new_algorithms.py     # Symmetric, ECC, and classical cipher tests
+├── algorithms/
+│   ├── __init__.py
+│   ├── aes.py                 # AES-CBC and AES-GCM primitives
+│   ├── symmetric.py           # DES, 3DES, Blowfish, and ChaCha20
+│   ├── classical.py           # Playfair, Hill, Vigenere, Rail Fence, and Columnar
+│   ├── ecc.py                 # ECC/ECIES implementation
+│   ├── hashing.py             # Cryptographic hashes, HMAC, KDFs, and encodings
+│   ├── signatures.py          # Ed25519, ECDSA, RSA-PSS, X25519/ECDH, JWT, and X.509
+│   ├── pqc.py                 # ML-KEM, ML-DSA, Hybrid X25519+ML-KEM, R1CS, Merkle, VRF, FROST, IBE/BLS, SPHINCS+/Falcon
+│   ├── modes_and_ciphers.py   # Block mode visualizer, ChaCha20-Poly1305, Camellia, RC4, Enigma
+│   ├── advanced_ciphers.py    # AES-CCM/SIV, XChaCha20, Salsa20, Ascon-128, FPE, Paillier, BIP-39, extra classical ciphers
+│   ├── protocols.py           # TLS 1.3, DH MitM, Signal Double Ratchet, Noise XX
+│   ├── threshold_zkp.py       # Shamir SSS, Threshold Schnorr, Schnorr ZKP, Pedersen & Range Proof
+│   ├── attacks.py             # Padding Oracle, Nonce Reuse, ECDSA k-Reuse, Length Ext, RSA, JWT, Timing, Differential, Wiener/Hastad
+│   └── mpc_fido.py            # Oblivious Transfer, Garbled Circuit, WebAuthn Inspector, Virtual HSM
+├── identification/
+│   ├── __init__.py
+│   ├── analyzer.py            # Entropy, IoC, frequency analysis, hash/cipher ID, and classical crackers
+│   ├── advanced_analyzer.py   # Kasiski/Friedman, hill-climbing, KPA XOR, hash cracker, PRNG tester
+│   └── security_auditor.py    # Secret scanner, Bleichenbacher, 2D Gauss lattice, Enigma cracker, X.509 policy
+├── simulation/
+│   ├── __init__.py
+│   ├── simulator.py           # Command-line block simulation
+│   └── gui_simulator.py       # Tkinter desktop GUI simulator
+└── utils/
+    ├── __init__.py
+    ├── key_generator.py       # Key and IV generation helpers
+    ├── file_handler.py        # Binary file I/O helpers
+    ├── file_crypto.py         # File encryption and JSON envelope helpers
+    ├── steganography.py       # PNG LSB and zero-width text steganography
+    ├── advanced_media.py      # Chunked AES-GCM, WAV LSB stego, PNG steganalysis, metadata stripper, QR SVG
+    ├── key_manager.py         # Password strength, CSPRNG bundle, PEM/JWK, hybrid encryption
+    ├── pki_identity.py        # 3-tier PKI chain, OpenSSH Ed25519, PGP armor, TOTP
+    ├── vault.py               # Argon2id + AES-256-GCM encrypted keystore
+    ├── pipeline.py            # Chained operation pipeline engine
+    ├── visualizers.py         # AES-128 round inspector, RSA/ECC math, comparison matrix, code snippets
+    ├── benchmarks.py          # Avalanche analysis and cipher throughput benchmarks
+    ├── envelope.py            # Self-describing .ctool envelopes and batch ZIP encryption
+    ├── ctf_lab.py             # Interactive CTF challenges with dynamic flags
+    └── platform_tools.py      # Scoreboard, RFC 3161, GIF/PDF/DOCX tools, shredder, course, room relay, sync, PCAP, GF(2^8)
+```
+
+---
+
+## Testing
+
+Run the full test suite:
+
+```bash
+python -m pytest -v test_suite_full.py
+python test_toolkit_v3.py
+python test_crypto.py
+python test_new_algorithms.py
+```
+
+Continuous Integration is configured in `.github/workflows/ci.yml` to run all four suites on every push and pull request.
+
+---
+
+## Security Notes
+
+**Notice:** This project is intended for **educational, research, and demonstration purposes**.
+
+- Simulation and educational modules (such as toy lattice parameters, compact ciphers, and the deliberately vulnerable padding oracle endpoint) are not meant for production security.
+- Debug mode is disabled by default (`FLASK_DEBUG=False` in `config.py`).
+- For production workloads, always rely on vetted cryptographic libraries, hardware-backed key management, and audited protocols.
+
+---
+
+## License
+
+This project is open-source and available under the terms of the [LICENSE](LICENSE) file.
