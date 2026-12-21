@@ -50,6 +50,10 @@ def check_rate_limit(client_ip: str) -> bool:
     return False
 
 app = Flask(__name__)
+app.config['MAX_CONTENT_LENGTH'] = config.MAX_FILE_SIZE
+
+from toolkit_routes import toolkit_bp
+app.register_blueprint(toolkit_bp)
 
 # ==================== GLOBAL ERROR HANDLERS ====================
 
@@ -98,6 +102,8 @@ def after_request(response):
 @app.before_request
 def before_request():
     """Apply rate limiting to API endpoints."""
+    if request.method == 'OPTIONS':
+        return None
     if request.path.startswith('/api/'):
         client_ip = request.remote_addr or 'unknown'
         if not check_rate_limit(client_ip):

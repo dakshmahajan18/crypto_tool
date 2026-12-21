@@ -2201,5 +2201,352 @@
         createParticles();
         showToast('Welcome to Crypto Tool Professional Edition', 'success');
     </script>
+
+    <!-- ==================== CRYPTO TOOLKIT v3.0 STUDIO OVERLAY ==================== -->
+    <style>
+        #tkLaunchBtn {
+            position: fixed; bottom: 24px; right: 24px; z-index: 9998;
+            background: linear-gradient(135deg, #00e5ff, #7c3aed);
+            color: #fff; border: none; border-radius: 999px;
+            padding: 12px 20px; font-weight: 700; font-size: 14px;
+            cursor: pointer; box-shadow: 0 8px 25px rgba(0, 229, 255, 0.35);
+            display: flex; align-items: center; gap: 8px;
+        }
+        #tkModal {
+            display: none; position: fixed; inset: 0; z-index: 9999;
+            background: rgba(8, 10, 18, 0.92); backdrop-filter: blur(12px);
+            color: var(--text-primary, #fff); overflow-y: auto; padding: 24px;
+        }
+        #tkModal.open { display: block; }
+        .tk-shell { max-width: 1180px; margin: 0 auto; background: var(--bg-card, #161923); border: 1px solid var(--border-color); border-radius: 18px; padding: 24px; }
+        .tk-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+        .tk-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+        .tk-tab { background: var(--bg-elevated, #1a1d2b); color: var(--text-secondary, #94a3b8); border: 1px solid var(--border-color); padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600; }
+        .tk-tab.active { background: linear-gradient(135deg, #00e5ff33, #7c3aed44); color: #fff; border-color: #00e5ff; }
+        .tk-panel { display: none; }
+        .tk-panel.active { display: block; }
+        .tk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+        .tk-card { background: var(--bg-elevated, #1a1d2b); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; }
+        .tk-card h4 { margin-bottom: 10px; color: #00e5ff; font-size: 15px; }
+        .tk-input, .tk-select, .tk-textarea {
+            width: 100%; background: #0d1018; color: #f8fafc; border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 8px; padding: 9px 12px; margin-bottom: 10px; font-family: inherit; font-size: 13px;
+        }
+        .tk-btn {
+            background: linear-gradient(135deg, #00e5ff, #7c3aed); color: #fff; border: none;
+            border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 13px; margin-right: 6px; margin-bottom: 6px;
+        }
+        .tk-out {
+            background: #090b10; border: 1px solid rgba(0,229,255,0.2); border-radius: 8px;
+            padding: 10px; font-family: monospace; font-size: 12px; white-space: pre-wrap;
+            word-break: break-all; max-height: 260px; overflow-y: auto; margin-top: 8px; color: #a5f3fc;
+        }
+        .tk-img-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 12px; }
+        .tk-img-box { text-align: center; background: #090b10; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); }
+        .tk-img-box img { width: 96px; height: 96px; image-rendering: pixelated; border-radius: 4px; }
+    </style>
+
+    <button id="tkLaunchBtn" onclick="document.getElementById('tkModal').classList.add('open')">
+        <i class="fas fa-toolbox"></i> Crypto Toolkit v3.0
+    </button>
+
+    <div id="tkModal">
+        <div class="tk-shell">
+            <div class="tk-header">
+                <div>
+                    <h2 style="color:#00e5ff;margin:0;">Crypto Toolkit v3.0 Studio</h2>
+                    <small style="color:var(--text-secondary)">Hashing, KDF, Signatures, PQC, Cryptanalysis, Mode Visualizer, Steganography, Benchmarks &amp; CTF</small>
+                </div>
+                <div>
+                    <a href="/docs" target="_blank" class="tk-btn" style="text-decoration:none;">API Docs</a>
+                    <button class="tk-btn" style="background:#334155;" onclick="document.getElementById('tkModal').classList.remove('open')">Close</button>
+                </div>
+            </div>
+
+            <div class="tk-tabs" id="tkTabs">
+                <button class="tk-tab active" data-tab="hash">Hash / KDF / Encode</button>
+                <button class="tk-tab" data-tab="sign">Signatures / KEX / JWT</button>
+                <button class="tk-tab" data-tab="pqc">Post-Quantum (PQC)</button>
+                <button class="tk-tab" data-tab="crack">Cryptanalysis &amp; ID</button>
+                <button class="tk-tab" data-tab="modes">Mode Visualizer &amp; Extra</button>
+                <button class="tk-tab" data-tab="stego">Steganography</button>
+                <button class="tk-tab" data-tab="keys">Keys / Avalanche / Bench</button>
+                <button class="tk-tab" data-tab="ctf">Envelope &amp; CTF Lab</button>
+            </div>
+
+            <!-- HASH / KDF / ENCODE -->
+            <div class="tk-panel active" id="tab-hash">
+                <div class="tk-grid">
+                    <div class="tk-card">
+                        <h4>Cryptographic Hash &amp; HMAC</h4>
+                        <textarea class="tk-textarea" id="tkHashIn" rows="3" placeholder="Enter text to hash...">Hello Crypto Tool v3.0!</textarea>
+                        <select class="tk-select" id="tkHashAlgo">
+                            <option value="all">All Hashes (Compare)</option>
+                            <option value="sha256">SHA-256</option>
+                            <option value="sha512">SHA-512</option>
+                            <option value="sha3_256">SHA3-256</option>
+                            <option value="blake2b">BLAKE2b</option>
+                            <option value="md5">MD5 (Legacy)</option>
+                            <option value="sha1">SHA-1 (Deprecated)</option>
+                        </select>
+                        <input class="tk-input" id="tkHmacKey" placeholder="Optional HMAC key">
+                        <button class="tk-btn" onclick="tkRunHash()">Compute Hash</button>
+                        <button class="tk-btn" onclick="tkRunHmac()">Compute HMAC</button>
+                        <div class="tk-out" id="tkHashOut"></div>
+                    </div>
+                    <div class="tk-card">
+                        <h4>Key Derivation (KDF) &amp; Encodings</h4>
+                        <input class="tk-input" id="tkKdfPw" placeholder="Password / Secret" value="correct-horse-battery-staple">
+                        <select class="tk-select" id="tkKdfAlgo">
+                            <option value="argon2id">Argon2id</option>
+                            <option value="pbkdf2">PBKDF2-SHA256</option>
+                            <option value="scrypt">scrypt</option>
+                            <option value="hkdf">HKDF-SHA256</option>
+                        </select>
+                        <button class="tk-btn" onclick="tkRunKdf()">Derive 256-bit Key</button>
+                        <hr style="border-color:rgba(255,255,255,0.1);margin:10px 0;">
+                        <input class="tk-input" id="tkEncIn" placeholder="Text to encode/decode" value="CryptoTool">
+                        <select class="tk-select" id="tkEncFmt">
+                            <option value="base64">Base64</option>
+                            <option value="base32">Base32</option>
+                            <option value="base58">Base58</option>
+                            <option value="hex">Hex</option>
+                            <option value="binary">Binary</option>
+                            <option value="morse">Morse Code</option>
+                            <option value="url">URL Encode</option>
+                        </select>
+                        <button class="tk-btn" onclick="tkRunEncode('encode')">Encode</button>
+                        <button class="tk-btn" onclick="tkRunEncode('decode')">Decode</button>
+                        <div class="tk-out" id="tkKdfOut"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIGNATURES / KEX / JWT -->
+            <div class="tk-panel" id="tab-sign">
+                <div class="tk-grid">
+                    <div class="tk-card">
+                        <h4>Digital Signatures (Ed25519 / ECDSA / RSA-PSS)</h4>
+                        <select class="tk-select" id="tkSigAlgo">
+                            <option value="ed25519">Ed25519</option>
+                            <option value="ecdsa">ECDSA (P-256)</option>
+                            <option value="rsa-pss">RSA-PSS (2048-bit)</option>
+                        </select>
+                        <input class="tk-input" id="tkSigMsg" value="Authenticate this message">
+                        <button class="tk-btn" onclick="tkSigFlow()">Generate Keys, Sign &amp; Verify</button>
+                        <div class="tk-out" id="tkSigOut"></div>
+                    </div>
+                    <div class="tk-card">
+                        <h4>Key Exchange (X25519 / ECDH) &amp; JWT</h4>
+                        <select class="tk-select" id="tkKexProto">
+                            <option value="x25519">X25519</option>
+                            <option value="ecdh">ECDH (P-256)</option>
+                        </select>
+                        <button class="tk-btn" onclick="tkRunKex()">Simulate Alice-Bob Exchange</button>
+                        <button class="tk-btn" onclick="tkRunJwt()">Create &amp; Verify Demo JWT</button>
+                        <button class="tk-btn" onclick="tkRunX509()">Generate &amp; Inspect X.509 Cert</button>
+                        <div class="tk-out" id="tkKexOut"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PQC -->
+            <div class="tk-panel" id="tab-pqc">
+                <div class="tk-grid">
+                    <div class="tk-card">
+                        <h4>ML-KEM (Kyber Lattice Key Encapsulation)</h4>
+                        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">Simulates Learning-With-Errors polynomial encapsulation over Z_3329[X]/(X^16+1).</p>
+                        <button class="tk-btn" onclick="tkPost('/api/toolkit/pqc/kem', {variant:'ML-KEM-768'}, 'tkPqcOut')">Run ML-KEM-768 Simulation</button>
+                        <button class="tk-btn" onclick="tkPost('/api/toolkit/pqc/dsa', {message:'Quantum Safe!', variant:'ML-DSA-65'}, 'tkPqcOut')">Run ML-DSA-65 Signature</button>
+                        <div class="tk-out" id="tkPqcOut"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CRYPTANALYSIS & ID -->
+            <div class="tk-panel" id="tab-crack">
+                <div class="tk-grid">
+                    <div class="tk-card">
+                        <h4>Ciphertext &amp; Hash Identifier</h4>
+                        <textarea class="tk-textarea" id="tkIdIn" rows="3" placeholder="Paste unknown ciphertext, hash, or JWT...">WKLV LV D VHFUHW PHVVDJH</textarea>
+                        <button class="tk-btn" onclick="tkPost('/api/toolkit/identify', {text: val('tkIdIn'), kind:'auto'}, 'tkIdOut')">Identify &amp; Analyze Frequency</button>
+                        <button class="tk-btn" onclick="tkPost('/api/toolkit/identify', {text: val('tkIdIn'), kind:'hash'}, 'tkIdOut')">Identify Hash</button>
+                        <div class="tk-out" id="tkIdOut"></div>
+                    </div>
+                    <div class="tk-card">
+                        <h4>Automated Classical Crackers</h4>
+                        <textarea class="tk-textarea" id="tkCrackIn" rows="3">WKLV LV D VHFUHW PHVVDJH</textarea>
+                        <select class="tk-select" id="tkCrackAlgo">
+                            <option value="caesar">Caesar Cracker (Chi-Squared)</option>
+                            <option value="vigenere">Vigenère Cracker (IoC + Chi-Squared)</option>
+                            <option value="railfence">Rail Fence Cracker</option>
+                        </select>
+                        <button class="tk-btn" onclick="tkPost('/api/toolkit/crack', {cipher: val('tkCrackAlgo'), text: val('tkCrackIn')}, 'tkCrackOut')">Crack Ciphertext</button>
+                        <div class="tk-out" id="tkCrackOut"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODE VISUALIZER & EXTRA CLASSICAL -->
+            <div class="tk-panel" id="tab-modes">
+                <div class="tk-grid">
+                    <div class="tk-card">
+                        <h4>Block Cipher Mode Visualizer (ECB vs CBC vs CTR vs GCM)</h4>
+                        <button class="tk-btn" onclick="tkRunModeVis()">Render Pattern Leakage Comparison</button>
+                        <div class="tk-img-grid" id="tkModeImgs"></div>
+                    </div>
+                    <div class="tk-card">
+                        <h4>Extra Classical Ciphers (Enigma, Affine, Beaufort, Autokey)</h4>
+                        <input class="tk-input" id="tkExtIn" value="HELLO ENIGMA">
+                        <select class="tk-select" id="tkExtCipher">
+                            <option value="enigma">Enigma (3-Rotor + Reflector B)</option>
+                            <option value="caesar">Caesar (Shift 3)</option>
+                            <option value="rot13">ROT13</option>
+                            <option value="atbash">Atbash</option>
+                            <option value="affine">Affine (a=5, b=8)</option>
+                            <option value="beaufort">Beaufort (key=KEY)</option>
+                            <option value="autokey">Autokey (key=KEY)</option>
+                        </select>
+                        <button class="tk-btn" onclick="tkPost('/api/toolkit/classical-extra', {cipher: val('tkExtCipher'), text: val('tkExtIn')}, 'tkExtOut')">Run Cipher</button>
+                        <div class="tk-out" id="tkExtOut"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEGANOGRAPHY -->
+            <div class="tk-panel" id="tab-stego">
+                <div class="tk-grid">
+                    <div class="tk-card">
+                        <h4>Zero-Width Unicode Text Steganography</h4>
+                        <input class="tk-input" id="tkStegoCover" value="Nothing to see here, just normal text.">
+                        <input class="tk-input" id="tkStegoSecret" value="SECRET_FLAG{42}">
+                        <button class="tk-btn" onclick="tkStegoTextHide()">Hide in Cover Text</button>
+                        <button class="tk-btn" onclick="tkStegoTextExtract()">Extract from Output</button>
+                        <div class="tk-out" id="tkStegoTextOut"></div>
+                    </div>
+                    <div class="tk-card">
+                        <h4>PNG LSB Image Steganography</h4>
+                        <input class="tk-input" id="tkStegoImgSecret" value="Hidden inside PNG pixels!">
+                        <button class="tk-btn" onclick="tkStegoImgDemo()">Hide &amp; Extract in Sample PNG</button>
+                        <div class="tk-out" id="tkStegoImgOut"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KEYS / AVALANCHE / BENCHMARK -->
+            <div class="tk-panel" id="tab-keys">
+                <div class="tk-grid">
+                    <div class="tk-card">
+                        <h4>Password Strength &amp; CSPRNG</h4>
+                        <input class="tk-input" id="tkPwIn" value="P@ssw0rd!2026" oninput="tkPost('/api/toolkit/password-strength', {password: this.value}, 'tkPwOut')">
+                        <button class="tk-btn" onclick="tkPost('/api/toolkit/password-strength', {password: val('tkPwIn')}, 'tkPwOut')">Check Strength</button>
+                        <button class="tk-btn" onclick="tkPost('/api/toolkit/random', {bytes:32, words:6}, 'tkPwOut')">Generate Random Bundle</button>
+                        <div class="tk-out" id="tkPwOut"></div>
+                    </div>
+                    <div class="tk-card">
+                        <h4>Avalanche Effect &amp; Live Benchmarks</h4>
+                        <select class="tk-select" id="tkAvaAlgo">
+                            <option value="AES-GCM">AES-256-GCM</option>
+                            <option value="CHACHA20">ChaCha20</option>
+                            <option value="DES">DES</option>
+                        </select>
+                        <button class="tk-btn" onclick="tkPost('/api/toolkit/avalanche', {algorithm: val('tkAvaAlgo'), text:'Avalanche Test!'}, 'tkBenchOut')">Run 1-Bit Avalanche Test</button>
+                        <button class="tk-btn" onclick="tkPost('/api/toolkit/benchmark', {data_size:8192}, 'tkBenchOut')">Benchmark All Ciphers</button>
+                        <div class="tk-out" id="tkBenchOut"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ENVELOPE & CTF LAB -->
+            <div class="tk-panel" id="tab-ctf">
+                <div class="tk-grid">
+                    <div class="tk-card">
+                        <h4>Self-Describing .ctool Envelope</h4>
+                        <input class="tk-input" id="tkEnvIn" value="Auto-detected encrypted payload!">
+                        <button class="tk-btn" onclick="tkEnvelopeDemo()">Pack &amp; Auto-Decrypt Envelope</button>
+                        <div class="tk-out" id="tkEnvOut"></div>
+                    </div>
+                    <div class="tk-card">
+                        <h4>Interactive CTF Challenges</h4>
+                        <button class="tk-btn" onclick="tkLoadCtf()">Load Challenges</button>
+                        <div id="tkCtfList" style="margin-top:8px;font-size:13px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const val = id => document.getElementById(id).value;
+        document.querySelectorAll('#tkTabs .tk-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#tkTabs .tk-tab').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('#tkModal .tk-panel').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        async function tkPost(url, body, outId) {
+            const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+            const j = await r.json();
+            if (outId) document.getElementById(outId).textContent = JSON.stringify(j, null, 2);
+            return j;
+        }
+        function tkRunHash() { tkPost('/api/toolkit/hash', {text: val('tkHashIn'), algorithm: val('tkHashAlgo')}, 'tkHashOut'); }
+        function tkRunHmac() { tkPost('/api/toolkit/hmac', {text: val('tkHashIn'), key: val('tkHmacKey') || 'secret', algorithm: val('tkHashAlgo') === 'all' ? 'sha256' : val('tkHashAlgo')}, 'tkHashOut'); }
+        function tkRunKdf() { tkPost('/api/toolkit/kdf', {password: val('tkKdfPw'), kdf: val('tkKdfAlgo')}, 'tkKdfOut'); }
+        function tkRunEncode(action) { tkPost('/api/toolkit/encode', {text: val('tkEncIn'), format: val('tkEncFmt'), action}, 'tkKdfOut'); }
+
+        async function tkSigFlow() {
+            const algo = val('tkSigAlgo');
+            const msg = val('tkSigMsg');
+            const kp = await tkPost('/api/toolkit/sign/keygen', {algorithm: algo});
+            const sig = await tkPost('/api/toolkit/sign', {message: msg, private_key_pem: kp.private_key_pem, algorithm: algo});
+            const ver = await tkPost('/api/toolkit/verify', {message: msg, signature_base64: sig.signature_base64, public_key_pem: kp.public_key_pem, algorithm: algo});
+            document.getElementById('tkSigOut').textContent = JSON.stringify({algorithm: algo, signature_b64: sig.signature_base64, verified: ver.valid}, null, 2);
+        }
+        function tkRunKex() { tkPost('/api/toolkit/kex', {protocol: val('tkKexProto')}, 'tkKexOut'); }
+        async function tkRunJwt() {
+            const created = await tkPost('/api/toolkit/jwt', {action:'create', payload:{sub:'alice', role:'admin'}, secret:'demo-secret'});
+            const inspected = await tkPost('/api/toolkit/jwt', {action:'inspect', token: created.token, secret:'demo-secret'});
+            document.getElementById('tkKexOut').textContent = JSON.stringify({token: created.token, ...inspected}, null, 2);
+        }
+        function tkRunX509() { tkPost('/api/toolkit/x509', {action:'generate', common_name:'crypto-tool.local'}, 'tkKexOut'); }
+
+        async function tkRunModeVis() {
+            const res = await tkPost('/api/toolkit/mode-visualizer', {});
+            const grid = document.getElementById('tkModeImgs');
+            grid.innerHTML = `<div class="tk-img-box"><div>Original</div><img src="data:image/png;base64,${res.original_png_b64}"></div>`;
+            Object.entries(res.modes).forEach(([m, info]) => {
+                grid.innerHTML += `<div class="tk-img-box"><div><b>${m}</b> (${info.pattern_leaked ? 'LEAKED' : 'Secure'})</div><img src="data:image/png;base64,${info.png_b64}"><div style="font-size:11px;color:#94a3b8">Unique: ${(info.unique_block_ratio*100).toFixed(1)}%</div></div>`;
+            });
+        }
+
+        let lastStegoText = '';
+        async function tkStegoTextHide() {
+            const res = await tkPost('/api/toolkit/stego/text', {action:'hide', cover: val('tkStegoCover'), secret: val('tkStegoSecret')});
+            lastStegoText = res.stego_text || '';
+            document.getElementById('tkStegoTextOut').textContent = `Visible text: "${lastStegoText}" (len=${lastStegoText.length})`;
+        }
+        function tkStegoTextExtract() { tkPost('/api/toolkit/stego/text', {action:'extract', stego_text: lastStegoText}, 'tkStegoTextOut'); }
+        async function tkStegoImgDemo() {
+            const hidden = await tkPost('/api/toolkit/stego/image', {action:'hide', secret: val('tkStegoImgSecret')});
+            const ext = await tkPost('/api/toolkit/stego/image', {action:'extract', png_b64: hidden.png_b64});
+            document.getElementById('tkStegoImgOut').textContent = JSON.stringify({embedded_png_bytes: hidden.png_b64.length, extracted_secret: ext.secret}, null, 2);
+        }
+        async function tkEnvelopeDemo() {
+            const packed = await tkPost('/api/toolkit/envelope', {action:'pack', text: val('tkEnvIn'), algorithm:'AES-GCM'});
+            const unpacked = await tkPost('/api/toolkit/envelope', {action:'unpack', envelope: packed.envelope, key_hex: packed.key_hex});
+            document.getElementById('tkEnvOut').textContent = JSON.stringify({packed_envelope: packed.envelope, auto_decrypted: unpacked}, null, 2);
+        }
+        async function tkLoadCtf() {
+            const r = await fetch('/api/toolkit/ctf'); const j = await r.json();
+            const el = document.getElementById('tkCtfList'); el.innerHTML = '';
+            j.challenges.forEach(c => {
+                el.innerHTML += `<div style="padding:8px;margin-bottom:8px;background:#090b10;border-radius:8px;"><b>${c.title}</b> [${c.difficulty}]<br><small>${c.prompt}</small><br><input id="ans-${c.id}" class="tk-input" style="margin-top:6px" placeholder="Answer..."><button class="tk-btn" onclick="tkPost('/api/toolkit/ctf',{challenge_id:'${c.id}',answer:val('ans-${c.id}')},'ctf-res-${c.id}')">Submit</button><div id="ctf-res-${c.id}" style="font-size:12px;color:#00e5ff"></div></div>`;
+            });
+        }
+    </script>
 </body>
 </html>

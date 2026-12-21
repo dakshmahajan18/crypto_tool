@@ -5,6 +5,33 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.backends import default_backend
 import os
 
+try:
+    from cryptography.hazmat.decrepit.ciphers.algorithms import (
+        TripleDES as _TripleDES,
+        Blowfish as _Blowfish,
+    )
+except ImportError:  # pragma: no cover - older cryptography versions
+    _TripleDES = algorithms.TripleDES
+    _Blowfish = algorithms.Blowfish
+
+
+def _pkcs7_pad_8(data: bytes) -> bytes:
+    """Apply PKCS#7 padding for 8-byte block ciphers."""
+    padding_len = 8 - (len(data) % 8)
+    return data + bytes([padding_len]) * padding_len
+
+
+def _pkcs7_unpad_8(padded: bytes) -> bytes:
+    """Validate and strip PKCS#7 padding for 8-byte block ciphers."""
+    if len(padded) == 0:
+        raise ValueError("Invalid ciphertext: empty result")
+    padding_len = padded[-1]
+    if padding_len < 1 or padding_len > 8:
+        raise ValueError("Invalid padding length")
+    if padded[-padding_len:] != bytes([padding_len]) * padding_len:
+        raise ValueError("Invalid padding bytes")
+    return padded[:-padding_len]
+
 
 def encrypt_des(plaintext: bytes, key: bytes, iv: bytes) -> bytes:
     """Encrypt data using DES with CBC mode and PKCS7 padding.
@@ -22,13 +49,10 @@ def encrypt_des(plaintext: bytes, key: bytes, iv: bytes) -> bytes:
     if len(iv) != 8:
         raise ValueError("DES IV must be 8 bytes")
     
-    cipher = Cipher(algorithms.TripleDES(key), modes.CBC(iv), backend=default_backend())
+    # Expanding 8-byte DES key to 24 bytes (K||K||K) uses EDE(K,K,K) == E(K) without deprecation warnings
+    cipher = Cipher(_TripleDES(key * 3), modes.CBC(iv), backend=default_backend())
     encryptor = cipher.encryptor()
-    
-    # PKCS7 padding for 8-byte blocks
-    padding_len = 8 - (len(plaintext) % 8)
-    padded = plaintext + bytes([padding_len]) * padding_len
-    
+    padded = _pkcs7_pad_8(plaintext)
     return encryptor.update(padded) + encryptor.finalize()
 
 
@@ -48,23 +72,10 @@ def decrypt_des(ciphertext: bytes, key: bytes, iv: bytes) -> bytes:
     if len(iv) != 8:
         raise ValueError("DES IV must be 8 bytes")
     
-    cipher = Cipher(algorithms.TripleDES(key), modes.CBC(iv), backend=default_backend())
+    cipher = Cipher(_TripleDES(key * 3), modes.CBC(iv), backend=default_backend())
     decryptor = cipher.decryptor()
     padded = decryptor.update(ciphertext) + decryptor.finalize()
-    
-    # Validate padding
-    if len(padded) == 0:
-        raise ValueError("Invalid ciphertext: empty result")
-    
-    padding_len = padded[-1]
-    if padding_len < 1 or padding_len > 8:
-        raise ValueError("Invalid padding length")
-    
-    for i in range(padding_len):
-        if padded[-(i+1)] != padding_len:
-            raise ValueError("Invalid padding bytes")
-    
-    return padded[:-padding_len]
+    return _pkcs7_unpad_8(padded)
 
 
 def encrypt_3des(plaintext: bytes, key: bytes, iv: bytes) -> bytes:
@@ -83,13 +94,9 @@ def encrypt_3des(plaintext: bytes, key: bytes, iv: bytes) -> bytes:
     if len(iv) != 8:
         raise ValueError("3DES IV must be 8 bytes")
     
-    cipher = Cipher(algorithms.TripleDES(key), modes.CBC(iv), backend=default_backend())
+    cipher = Cipher(_TripleDES(key), modes.CBC(iv), backend=default_backend())
     encryptor = cipher.encryptor()
-    
-    # PKCS7 padding for 8-byte blocks
-    padding_len = 8 - (len(plaintext) % 8)
-    padded = plaintext + bytes([padding_len]) * padding_len
-    
+    padded = _pkcs7_pad_8(plaintext)
     return encryptor.update(padded) + encryptor.finalize()
 
 
@@ -109,23 +116,10 @@ def decrypt_3des(ciphertext: bytes, key: bytes, iv: bytes) -> bytes:
     if len(iv) != 8:
         raise ValueError("3DES IV must be 8 bytes")
     
-    cipher = Cipher(algorithms.TripleDES(key), modes.CBC(iv), backend=default_backend())
+    cipher = Cipher(_TripleDES(key), modes.CBC(iv), backend=default_backend())
     decryptor = cipher.decryptor()
     padded = decryptor.update(ciphertext) + decryptor.finalize()
-    
-    # Validate padding
-    if len(padded) == 0:
-        raise ValueError("Invalid ciphertext: empty result")
-    
-    padding_len = padded[-1]
-    if padding_len < 1 or padding_len > 8:
-        raise ValueError("Invalid padding length")
-    
-    for i in range(padding_len):
-        if padded[-(i+1)] != padding_len:
-            raise ValueError("Invalid padding bytes")
-    
-    return padded[:-padding_len]
+    return _pkcs7_unpad_8(padded)
 
 
 def encrypt_blowfish(plaintext: bytes, key: bytes, iv: bytes) -> bytes:
@@ -144,13 +138,9 @@ def encrypt_blowfish(plaintext: bytes, key: bytes, iv: bytes) -> bytes:
     if len(iv) != 8:
         raise ValueError("Blowfish IV must be 8 bytes")
     
-    cipher = Cipher(algorithms.Blowfish(key), modes.CBC(iv), backend=default_backend())
+    cipher = Cipher(_Blowfish(key), modes.CBC(iv), backend=default_backend())
     encryptor = cipher.encryptor()
-    
-    # PKCS7 padding for 8-byte blocks
-    padding_len = 8 - (len(plaintext) % 8)
-    padded = plaintext + bytes([padding_len]) * padding_len
-    
+    padded = _pkcs7_pad_8(plaintext)
     return encryptor.update(padded) + encryptor.finalize()
 
 
@@ -170,23 +160,10 @@ def decrypt_blowfish(ciphertext: bytes, key: bytes, iv: bytes) -> bytes:
     if len(iv) != 8:
         raise ValueError("Blowfish IV must be 8 bytes")
     
-    cipher = Cipher(algorithms.Blowfish(key), modes.CBC(iv), backend=default_backend())
+    cipher = Cipher(_Blowfish(key), modes.CBC(iv), backend=default_backend())
     decryptor = cipher.decryptor()
     padded = decryptor.update(ciphertext) + decryptor.finalize()
-    
-    # Validate padding
-    if len(padded) == 0:
-        raise ValueError("Invalid ciphertext: empty result")
-    
-    padding_len = padded[-1]
-    if padding_len < 1 or padding_len > 8:
-        raise ValueError("Invalid padding length")
-    
-    for i in range(padding_len):
-        if padded[-(i+1)] != padding_len:
-            raise ValueError("Invalid padding bytes")
-    
-    return padded[:-padding_len]
+    return _pkcs7_unpad_8(padded)
 
 
 def encrypt_chacha20(plaintext: bytes, key: bytes, nonce: bytes) -> bytes:
