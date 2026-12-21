@@ -17,7 +17,7 @@ import os
 import secrets
 import struct
 import time
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Tuple
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives import padding as sym_padding, hashes
