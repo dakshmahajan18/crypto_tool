@@ -55,6 +55,25 @@ app.config['MAX_CONTENT_LENGTH'] = config.MAX_FILE_SIZE
 from toolkit_routes import toolkit_bp
 app.register_blueprint(toolkit_bp)
 
+
+@app.before_request
+def _optional_api_key_and_rate_limit():
+    api_key = os.environ.get('CRYPTO_TOOL_API_KEY')
+    if api_key and request.path.startswith('/api/'):
+        provided = request.headers.get('X-API-Key') or request.args.get('api_key')
+        if provided != api_key:
+            return jsonify({'success': False, 'error': 'Unauthorized: invalid or missing X-API-Key'}), 401
+    if request.path.startswith('/api/') and not check_rate_limit(request.remote_addr or 'local'):
+        return jsonify({'success': False, 'error': 'Rate limit exceeded'}), 429
+
+
+@app.after_request
+def _add_cors_headers(response):
+    response.headers.setdefault('Access-Control-Allow-Origin', '*')
+    response.headers.setdefault('Access-Control-Allow-Headers', 'Content-Type, X-API-Key')
+    response.headers.setdefault('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
+    return response
+
 # ==================== GLOBAL ERROR HANDLERS ====================
 
 @app.errorhandler(Exception)
@@ -963,7 +982,7 @@ def simulate_ecc(plaintext_bytes):
 
 @app.route('/')
 def index():
-    return send_file('crypto_frontend.html')
+    return send_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'crypto_frontend.html'))
 
 
 # AES endpoint

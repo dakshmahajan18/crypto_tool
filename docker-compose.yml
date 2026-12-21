@@ -1,0 +1,9 @@
+services:
+  crypto-tool:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - PORT=5000
+    restart: unless-stopped

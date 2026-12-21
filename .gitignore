@@ -12,3 +12,6 @@ instance/
 .vscode/
 .idea/
 *.enc
+*.egg-info/
+*.db
+.vault.ctool

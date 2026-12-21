@@ -27,6 +27,7 @@ setup(
     entry_points={
         'console_scripts': [
             'crypto-tool=app:main',
+            'ctool=main:main',
         ],
     },
 )

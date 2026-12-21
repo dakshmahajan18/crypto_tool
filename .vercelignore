@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.git/
+.github/
+test_*.py
+simulation/gui_simulator.py
+Dockerfile
+docker-compose.yml
+crypto_tool.egg-info/
+*.db
+.vault.ctool
+.env

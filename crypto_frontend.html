@@ -2272,6 +2272,17 @@
                 <button class="tk-tab" data-tab="stego">Steganography</button>
                 <button class="tk-tab" data-tab="keys">Keys / Avalanche / Bench</button>
                 <button class="tk-tab" data-tab="ctf">Envelope &amp; CTF Lab</button>
+                <button class="tk-tab" data-tab="pipeline">Pipeline Builder</button>
+                <button class="tk-tab" data-tab="protocols">Protocols (TLS/Signal)</button>
+                <button class="tk-tab" data-tab="attacks">Attack Lab</button>
+                <button class="tk-tab" data-tab="zkp">Threshold &amp; ZKP</button>
+                <button class="tk-tab" data-tab="visuals">AES/Math &amp; Snippets</button>
+                <button class="tk-tab" data-tab="pki">PKI / TOTP / Vault</button>
+                <button class="tk-tab" data-tab="v5">MPC / HSM / WebCrypto</button>
+                <button class="tk-tab" data-tab="v6">FROST / Course / Tools</button>
+                <button class="tk-tab" onclick="toggleTheme()" style="margin-left:auto;">🌓 Theme</button>
+                <button class="tk-tab" onclick="openCmdPalette()">⌘K Search</button>
+                <button class="tk-tab" onclick="exportLabReport()">📄 Export MD</button>
             </div>
 
             <!-- HASH / KDF / ENCODE -->
@@ -2473,6 +2484,189 @@
                     </div>
                 </div>
             </div>
+
+            <!-- PIPELINE BUILDER -->
+            <div class="tk-panel" id="tab-pipeline">
+                <div class="tk-grid">
+                    <div class="tk-card">
+                        <h4>CyberChef-Style Crypto Pipeline</h4>
+                        <input class="tk-input" id="v4PipeIn" value="Secret Pipeline Data!">
+                        <textarea class="tk-input" id="v4PipeSteps" rows="4">[{"op":"caesar","params":{"shift":5}},{"op":"base64_encode"},{"op":"hmac","params":{"key":"demo"}}]</textarea>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/pipeline', {input: val('v4PipeIn'), steps: JSON.parse(val('v4PipeSteps'))}, 'v4PipeOut')">Run Pipeline</button>
+                        <div class="tk-out" id="v4PipeOut"></div>
+                    </div>
+                    <div class="tk-card">
+                        <h4>Advanced AEAD, FPE, Paillier &amp; BIP-39</h4>
+                        <input class="tk-input" id="v4AdvIn" value="4111111111111111">
+                        <button class="tk-btn" onclick="tkPost('/api/v4/ciphers/fpe', {text: val('v4AdvIn')}, 'v4AdvOut')">FPE Encrypt</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/ciphers/aead', {algorithm:'ascon128', text: val('v4AdvIn')}, 'v4AdvOut')">Ascon-128</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/ciphers/paillier', {m1:42, m2:58}, 'v4AdvOut')">Paillier Homomorphic</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/ciphers/bip39', {words:12}, 'v4AdvOut')">BIP-39 HD Wallet</button>
+                        <div class="tk-out" id="v4AdvOut"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROTOCOLS -->
+            <div class="tk-panel" id="tab-protocols">
+                <div class="tk-grid">
+                    <div class="tk-card">
+                        <h4>Handshake &amp; Ratchet Simulators</h4>
+                        <input class="tk-input" id="v4ProtoMsg" value="GET /secret HTTP/1.1">
+                        <button class="tk-btn" onclick="tkPost('/api/v4/protocols/tls13', {message: val('v4ProtoMsg')}, 'v4ProtoOut')">TLS 1.3 Handshake</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/protocols/dh-mitm', {message: val('v4ProtoMsg')}, 'v4ProtoOut')">DH MitM Attack</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/protocols/double-ratchet', {}, 'v4ProtoOut')">Signal Double Ratchet</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/protocols/noise-xx', {payload: val('v4ProtoMsg')}, 'v4ProtoOut')">Noise XX</button>
+                        <div class="tk-out" id="v4ProtoOut"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ATTACK LAB -->
+            <div class="tk-panel" id="tab-attacks">
+                <div class="tk-grid">
+                    <div class="tk-card">
+                        <h4>Cryptographic Attack Lab</h4>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/attacks/padding-oracle', {}, 'v4AtkOut')">AES-CBC Padding Oracle</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/attacks/nonce-reuse', {}, 'v4AtkOut')">Stream Nonce Reuse</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/attacks/ecdsa-k-reuse', {}, 'v4AtkOut')">ECDSA k-Reuse Key Recovery</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/attacks/length-extension', {}, 'v4AtkOut')">SHA-256 Length Extension</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/attacks/rsa', {}, 'v4AtkOut')">RSA e=3 &amp; Common Mod</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/attacks/jwt', {}, 'v4AtkOut')">JWT alg:none &amp; Weak Secret</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/attacks/timing', {}, 'v4AtkOut')">Timing Side-Channel</button>
+                        <div class="tk-out" id="v4AtkOut"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- THRESHOLD & ZKP -->
+            <div class="tk-panel" id="tab-zkp">
+                <div class="tk-grid">
+                    <div class="tk-card">
+                        <h4>Shamir's Secret Sharing &amp; ZKP</h4>
+                        <input class="tk-input" id="v4SssSecret" value="TopSecretMasterKey">
+                        <button class="tk-btn" onclick="v4SssDemo()">Split (3-of-5) &amp; Reconstruct</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/threshold-sig', {}, 'v4ZkpOut')">2-of-3 Threshold Sig</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/zkp/schnorr', {}, 'v4ZkpOut')">Schnorr ZKP</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/zkp/pedersen', {}, 'v4ZkpOut')">Pedersen &amp; Range Proof</button>
+                        <div class="tk-out" id="v4ZkpOut"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AES / MATH VISUALIZERS & SNIPPETS -->
+            <div class="tk-panel" id="tab-visuals">
+                <div class="tk-grid">
+                    <div class="tk-card">
+                        <h4>AES-128 Rounds, RSA/ECC Math &amp; Matrix</h4>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/visualize/aes-rounds', {}, 'v4VisOut')">AES-128 State Rounds</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/visualize/math', {}, 'v4VisOut')">RSA ModExp &amp; ECC Points</button>
+                        <button class="tk-btn" onclick="fetch('/api/v4/comparison-matrix').then(r=>r.json()).then(j=>document.getElementById('v4VisOut').textContent=JSON.stringify(j,null,2))">Cipher Comparison Matrix</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/snippets', {text:'Hello World'}, 'v4VisOut')">Code Snippets (Py/JS/Go/curl)</button>
+                        <div class="tk-out" id="v4VisOut"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PKI / TOTP / VAULT -->
+            <div class="tk-panel" id="tab-pki">
+                <div class="tk-grid">
+                    <div class="tk-card">
+                        <h4>PKI Chain, SSH, TOTP &amp; Encrypted Vault</h4>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/pki/chain', {}, 'v4PkiOut')">Build 3-Tier PKI Chain</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/ssh/keygen', {}, 'v4PkiOut')">SSH Ed25519 Keygen</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v4/totp', {}, 'v4PkiOut')">Generate TOTP + QR</button>
+                        <div style="margin-top:8px;">
+                            <input class="tk-input" id="v4VaultPw" type="password" placeholder="Master Vault Password">
+                            <button class="tk-btn" onclick="tkPost('/api/v4/vault/unlock', {password: val('v4VaultPw')}, 'v4PkiOut')">Init/Unlock Vault</button>
+                            <button class="tk-btn" onclick="fetch('/api/v4/vault/entries').then(r=>r.json()).then(j=>document.getElementById('v4PkiOut').textContent=JSON.stringify(j,null,2))">List Vault</button>
+                            <button class="tk-btn" onclick="clearLabHistory()">Wipe History</button>
+                        </div>
+                        <div class="tk-out" id="v4PkiOut"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- v5.0 MPC / HSM / AUDIT / WEBCRYPTO -->
+            <div class="tk-panel" id="tab-v5">
+                <div class="tk-grid">
+                    <div class="tk-card">
+                        <h4>MPC, R1CS, Merkle, VRF &amp; Hybrid PQC</h4>
+                        <button class="tk-btn" onclick="tkPost('/api/v5/pqc/hybrid', {}, 'v5Out')">Hybrid X25519+ML-KEM</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v5/zkp/r1cs', {x:3}, 'v5Out')">R1CS zk-SNARK</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v5/merkle', {}, 'v5Out')">Merkle Proof</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v5/vrf', {}, 'v5Out')">VRF Demo</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v5/accumulator', {}, 'v5Out')">RSA Accumulator</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v5/musig', {}, 'v5Out')">MuSig Aggregation</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v5/mpc/ot', {}, 'v5Out')">Oblivious Transfer</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v5/mpc/garbled', {alice:7,bob:5}, 'v5Out')">Garbled Circuit</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v5/webauthn/inspect', {}, 'v5Out')">WebAuthn Inspector</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v5/hsm', {action:'keygen',slot_id:'slot-0',pin:'1234'}, 'v5Out')">Virtual HSM Keygen</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v5/audit/bleichenbacher', {}, 'v5Out')">Bleichenbacher Oracle</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v5/audit/lattice', {}, 'v5Out')">2D Lattice LLL</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v5/timestamp', {}, 'v5Out')">RFC 3161 Timestamp</button>
+                        <div class="tk-out" id="v5Out"></div>
+                    </div>
+                    <div class="tk-card">
+                        <h4>100% Client-Side WebCrypto (Zero Server Trust)</h4>
+                        <input class="tk-input" id="wcInput" value="Local Browser AES-GCM Secret">
+                        <button class="tk-btn" onclick="runWebCryptoLocal()">Encrypt in Browser (SubtleCrypto)</button>
+                        <button class="tk-btn" onclick="runSseProgress()">Test SSE Progress Stream</button>
+                        <div class="tk-out" id="wcOut"></div>
+                        <h4 style="margin-top:12px;">Animated TLS 1.3 Sequence Diagram</h4>
+                        <svg viewBox="0 0 360 110" width="100%" style="background:#090b10;border-radius:8px;">
+                            <text x="20" y="20" fill="#00e5ff" font-size="11">Client</text>
+                            <text x="290" y="20" fill="#a78bfa" font-size="11">Server</text>
+                            <line x1="35" y1="26" x2="35" y2="100" stroke="#334155" stroke-width="2"/>
+                            <line x1="310" y1="26" x2="310" y2="100" stroke="#334155" stroke-width="2"/>
+                            <line x1="35" y1="45" x2="305" y2="45" stroke="#00e5ff" stroke-width="2" stroke-dasharray="4"/>
+                            <text x="95" y="40" fill="#cbd5e1" font-size="10">ClientHello + X25519 share →</text>
+                            <line x1="305" y1="70" x2="40" y2="70" stroke="#a78bfa" stroke-width="2" stroke-dasharray="4"/>
+                            <text x="85" y="65" fill="#cbd5e1" font-size="10">← ServerHello + Encrypted Finished</text>
+                            <line x1="35" y1="92" x2="305" y2="92" stroke="#10b981" stroke-width="2"/>
+                            <text x="95" y="88" fill="#10b981" font-size="10">AES-256-GCM App Data →</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- v6.0 FROST / COURSE / TOOLS -->
+            <div class="tk-panel" id="tab-v6">
+                <div class="tk-grid">
+                    <div class="tk-card">
+                        <h4>FROST DKG, Pairings, PQC &amp; Cryptanalysis</h4>
+                        <button class="tk-btn" onclick="tkPost('/api/v6/frost-dkg', {}, 'v6Out')">FROST 2-of-3 DKG</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v6/ibe-bls', {}, 'v6Out')">IBE &amp; BLS Signature</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v6/ope', {}, 'v6Out')">Order-Preserving Enc</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v6/pqc/sphincs-falcon', {}, 'v6Out')">SPHINCS+ &amp; Falcon</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v6/rfc6979', {}, 'v6Out')">RFC 6979 Nonce</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v6/blake3-tree', {}, 'v6Out')">BLAKE3 Tree Hash</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v6/cryptanalysis/differential', {}, 'v6Out')">Differential SPN</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v6/cryptanalysis/wiener-hastad', {}, 'v6Out')">Wiener &amp; Hastad RSA</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v6/gf256', {a:87,b:131}, 'v6Out')">GF(2^8) Calc</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v6/homoglyphs', {text:'pаypal.com'}, 'v6Out')">Homoglyph Detector</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v6/rfc9421', {}, 'v6Out')">RFC 9421 HTTP Sig</button>
+                        <div class="tk-out" id="v6Out"></div>
+                    </div>
+                    <div class="tk-card">
+                        <h4>Interactive Course &amp; Multi-Party Room Relay</h4>
+                        <button class="tk-btn" onclick="fetch('/api/v6/course').then(r=>r.json()).then(j=>document.getElementById('v6CourseOut').textContent=JSON.stringify(j,null,2))">Load Course Modules</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v6/room/demo-room', {actor:'Alice', payload:{x25519_pub:'deadbeef'}}, 'v6CourseOut')">Post to Room Relay</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v6/entropy-heatmap', {text:'Hello Entropy Heatmap!'}, 'v6CourseOut')">Entropy Heatmap</button>
+                        <button class="tk-btn" onclick="tkPost('/api/v6/bit-diff', {hex1:'00ffaa',hex2:'01ffab'}, 'v6CourseOut')">Bit-Diff Viewer</button>
+                        <div class="tk-out" id="v6CourseOut"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Command Palette Modal (Cmd+K) -->
+    <div id="cmdPalette" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;align-items:flex-start;justify-content:center;padding-top:12vh;">
+        <div style="background:#141824;border:1px solid #00e5ff;border-radius:12px;width:460px;max-width:92vw;padding:16px;color:#fff;">
+            <input id="cmdSearch" class="tk-input" placeholder="Jump to tab (e.g. attacks, pipeline, zkp, protocols, pki)..." oninput="filterCmdTabs(this.value)">
+            <div id="cmdList" style="margin-top:10px;max-height:240px;overflow:auto;"></div>
+            <button class="tk-btn" style="margin-top:8px;" onclick="document.getElementById('cmdPalette').style.display='none'">Close</button>
         </div>
     </div>
 
@@ -2487,12 +2681,71 @@
             });
         });
 
+        async function runWebCryptoLocal() {
+            const enc = new TextEncoder();
+            const key = await crypto.subtle.generateKey({name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc.encode(val('wcInput')));
+            const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, ct);
+            document.getElementById('wcOut').textContent = JSON.stringify({
+                mode: '100% Client-Side SubtleCrypto AES-256-GCM',
+                ciphertext_bytes: ct.byteLength,
+                decrypted: new TextDecoder().decode(pt)
+            }, null, 2);
+        }
+        function runSseProgress() {
+            const es = new EventSource('/api/v5/stream/progress');
+            es.onmessage = e => {
+                document.getElementById('wcOut').textContent = 'SSE: ' + e.data;
+                if (JSON.parse(e.data).progress === 100) es.close();
+            };
+        }
         async function tkPost(url, body, outId) {
             const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
             const j = await r.json();
             if (outId) document.getElementById(outId).textContent = JSON.stringify(j, null, 2);
+            try {
+                const hist = JSON.parse(localStorage.getItem('ctool_history') || '[]');
+                hist.unshift({ts: new Date().toISOString(), url, success: j.success !== false});
+                localStorage.setItem('ctool_history', JSON.stringify(hist.slice(0, 30)));
+            } catch (_) {}
             return j;
         }
+        async function v4SssDemo() {
+            const split = await tkPost('/api/v4/sss/split', {secret: val('v4SssSecret'), n: 5, k: 3});
+            const shares = (split.shares || []).slice(0, 3).map(s => s.share);
+            const combined = await tkPost('/api/v4/sss/combine', {shares});
+            document.getElementById('v4ZkpOut').textContent = JSON.stringify({split, combined}, null, 2);
+        }
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            if (document.body.classList.contains('light-mode')) {
+                document.body.style.filter = 'invert(0.92) hue-rotate(180deg)';
+            } else {
+                document.body.style.filter = '';
+            }
+        }
+        function clearLabHistory() { localStorage.removeItem('ctool_history'); alert('Session history wiped.'); }
+        function exportLabReport() {
+            const hist = JSON.parse(localStorage.getItem('ctool_history') || '[]');
+            const md = '# Crypto Tool Lab Report\n\n' + hist.map(h => `- ${h.ts} | \`${h.url}\` | ok=${h.success}`).join('\n');
+            const blob = new Blob([md], {type: 'text/markdown'});
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'crypto_lab_report.md'; a.click();
+        }
+        function openCmdPalette() { document.getElementById('cmdPalette').style.display = 'flex'; filterCmdTabs(''); document.getElementById('cmdSearch').focus(); }
+        function filterCmdTabs(q) {
+            const list = document.getElementById('cmdList'); list.innerHTML = '';
+            document.querySelectorAll('#tkTabs .tk-tab[data-tab]').forEach(b => {
+                if (b.textContent.toLowerCase().includes(q.toLowerCase()) || b.dataset.tab.includes(q.toLowerCase())) {
+                    const item = document.createElement('div');
+                    item.style.cssText = 'padding:8px;cursor:pointer;border-radius:6px;';
+                    item.textContent = b.textContent;
+                    item.onclick = () => { b.click(); document.getElementById('cmdPalette').style.display = 'none'; };
+                    list.appendChild(item);
+                }
+            });
+        }
+        document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdPalette(); } });
         function tkRunHash() { tkPost('/api/toolkit/hash', {text: val('tkHashIn'), algorithm: val('tkHashAlgo')}, 'tkHashOut'); }
         function tkRunHmac() { tkPost('/api/toolkit/hmac', {text: val('tkHashIn'), key: val('tkHmacKey') || 'secret', algorithm: val('tkHashAlgo') === 'all' ? 'sha256' : val('tkHashAlgo')}, 'tkHashOut'); }
         function tkRunKdf() { tkPost('/api/toolkit/kdf', {password: val('tkKdfPw'), kdf: val('tkKdfAlgo')}, 'tkKdfOut'); }
