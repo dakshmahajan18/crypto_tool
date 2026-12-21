@@ -1114,6 +1114,7 @@
                 </div>
                 <div class="nav-section">
                     <div class="nav-title">ALGORITHMS</div>
+                    <div class="nav-item" data-category="all"><i class="fas fa-layer-group"></i><span>All (12)</span></div>
                     <div class="nav-item" data-category="symmetric"><i class="fas fa-key"></i><span>Symmetric</span></div>
                     <div class="nav-item" data-category="asymmetric"><i class="fas fa-code-branch"></i><span>Asymmetric</span></div>
                     <div class="nav-item" data-category="classical"><i class="fas fa-scroll"></i><span>Classical</span></div>
@@ -1135,6 +1136,12 @@
             </div>
 
             <div class="algo-section" id="algoSection">
+                <div class="tk-tabs" id="encryptCatTabs" style="margin-bottom: 1rem;">
+                    <button class="tk-tab active" data-category="all">All (12)</button>
+                    <button class="tk-tab" data-category="symmetric">Symmetric (5)</button>
+                    <button class="tk-tab" data-category="asymmetric">Asymmetric (2)</button>
+                    <button class="tk-tab" data-category="classical">Classical (5)</button>
+                </div>
                 <div class="algo-grid" id="algoGrid"></div>
             </div>
 
@@ -1223,24 +1230,31 @@
         // Algorithm Database
         const algorithmData = {
             symmetric: [
-                { id: 'aes', name: 'AES-GCM', icon: '<i class="fas fa-lock"></i>', speed: 9, security: 9, type: 'Modern', description: 'Fast, authenticated symmetric encryption with 256-bit keys' },
-                { id: 'des', name: 'DES', icon: '<i class="fas fa-shield-alt"></i>', speed: 5, security: 3, type: 'Legacy', description: 'Classic 56-bit block cipher (educational only)' },
-                { id: '3des', name: '3DES', icon: '<i class="fas fa-key"></i>', speed: 4, security: 5, type: 'Legacy', description: 'Triple DES for enhanced legacy security' },
-                { id: 'blowfish', name: 'Blowfish', icon: '<i class="fas fa-cubes"></i>', speed: 7, security: 6, type: 'Classic', description: 'Fast block cipher with variable key length' },
-                { id: 'chacha20', name: 'ChaCha20', icon: '<i class="fas fa-stream"></i>', speed: 9, security: 8, type: 'Modern', description: 'High-speed stream cipher for mobile devices' }
+                { id: '3des', name: '3DES', icon: '<i class="fas fa-key"></i>', speed: 4, security: 5, type: 'Legacy', category: 'Symmetric', description: 'Triple DES for enhanced legacy security' },
+                { id: 'aes', name: 'AES-GCM', icon: '<i class="fas fa-lock"></i>', speed: 9, security: 9, type: 'Modern', category: 'Symmetric', description: 'Fast, authenticated symmetric encryption with 256-bit keys' },
+                { id: 'blowfish', name: 'Blowfish', icon: '<i class="fas fa-cubes"></i>', speed: 7, security: 6, type: 'Classic', category: 'Symmetric', description: 'Fast block cipher with variable key length' },
+                { id: 'chacha20', name: 'ChaCha20', icon: '<i class="fas fa-stream"></i>', speed: 9, security: 8, type: 'Modern', category: 'Symmetric', description: 'High-speed stream cipher for mobile devices' },
+                { id: 'des', name: 'DES', icon: '<i class="fas fa-shield-alt"></i>', speed: 5, security: 3, type: 'Legacy', category: 'Symmetric', description: 'Classic 56-bit block cipher (educational only)' }
             ],
             asymmetric: [
-                { id: 'rsa', name: 'RSA-OAEP', icon: '<i class="fas fa-user-secret"></i>', speed: 2, security: 8, type: 'Standard', description: 'Public-key encryption for secure key exchange' },
-                { id: 'ecc', name: 'ECC', icon: '<i class="fas fa-project-diagram"></i>', speed: 4, security: 9, type: 'Modern', description: 'Elliptic curve cryptography with smaller keys' }
+                { id: 'ecc', name: 'ECC', icon: '<i class="fas fa-project-diagram"></i>', speed: 4, security: 9, type: 'Modern', category: 'Asymmetric', description: 'Elliptic curve cryptography with smaller keys' },
+                { id: 'rsa', name: 'RSA-OAEP', icon: '<i class="fas fa-user-secret"></i>', speed: 2, security: 8, type: 'Standard', category: 'Asymmetric', description: 'Public-key encryption for secure key exchange' }
             ],
             classical: [
-                { id: 'playfair', name: 'Playfair', icon: '<i class="fas fa-th"></i>', speed: 8, security: 2, type: 'Historical', description: 'Digraph substitution cipher (educational)' },
-                { id: 'hill', name: 'Hill', icon: '<i class="fas fa-border-all"></i>', speed: 7, security: 3, type: 'Historical', description: 'Matrix-based encryption using linear algebra' },
-                { id: 'vigenere', name: 'Vigenère', icon: '<i class="fas fa-font"></i>', speed: 8, security: 2, type: 'Historical', description: 'Polyalphabetic substitution cipher' },
-                { id: 'railfence', name: 'Rail Fence', icon: '<i class="fas fa-wave-square"></i>', speed: 8, security: 2, type: 'Historical', description: 'Transposition cipher with zigzag pattern' },
-                { id: 'columnar', name: 'Columnar', icon: '<i class="fas fa-columns"></i>', speed: 6, security: 3, type: 'Historical', description: 'Columnar transposition cipher' }
+                { id: 'columnar', name: 'Columnar', icon: '<i class="fas fa-columns"></i>', speed: 6, security: 3, type: 'Historical', category: 'Classical', description: 'Columnar transposition cipher' },
+                { id: 'hill', name: 'Hill', icon: '<i class="fas fa-border-all"></i>', speed: 7, security: 3, type: 'Historical', category: 'Classical', description: 'Matrix-based encryption using linear algebra' },
+                { id: 'playfair', name: 'Playfair', icon: '<i class="fas fa-th"></i>', speed: 8, security: 2, type: 'Historical', category: 'Classical', description: 'Digraph substitution cipher (educational)' },
+                { id: 'railfence', name: 'Rail Fence', icon: '<i class="fas fa-wave-square"></i>', speed: 8, security: 2, type: 'Historical', category: 'Classical', description: 'Transposition cipher with zigzag pattern' },
+                { id: 'vigenere', name: 'Vigenère', icon: '<i class="fas fa-font"></i>', speed: 8, security: 2, type: 'Historical', category: 'Classical', description: 'Polyalphabetic substitution cipher' }
             ]
         };
+
+        function getFilteredAlgorithms(category = currentCategory) {
+            if (category === 'all') {
+                return [...algorithmData.symmetric, ...algorithmData.asymmetric, ...algorithmData.classical];
+            }
+            return algorithmData[category] || [];
+        }
 
         const allAlgorithms = [
             ...algorithmData.symmetric.map(a => ({ ...a, type: 'Symmetric' })),
@@ -1248,7 +1262,7 @@
             ...algorithmData.classical.map(a => ({ ...a, type: 'Classical' }))
         ];
 
-        let currentCategory = 'symmetric';
+        let currentCategory = 'all';
         let selectedAlgorithm = 'aes';
         let selectedDecryptAlgorithm = 'aes';
         let selectedFile = null;
@@ -1349,7 +1363,13 @@
         }
 
         function renderAlgorithmGrid() {
-            const algorithms = algorithmData[currentCategory];
+            const algorithms = getFilteredAlgorithms();
+            if (algorithms.length && !algorithms.some(a => a.id === selectedAlgorithm)) {
+                selectedAlgorithm = algorithms[0].id;
+            }
+            document.querySelectorAll('#encryptCatTabs .tk-tab').forEach(b => {
+                b.classList.toggle('active', b.dataset.category === currentCategory);
+            });
             algoGrid.innerHTML = algorithms.map(algo => `
                 <div class="algo-card ${selectedAlgorithm === algo.id ? 'selected' : ''}" data-algo="${algo.id}">
                     <div class="algo-card-header">
@@ -1375,11 +1395,15 @@
 
         function renderDecryptAlgoGrid() {
             const grid = document.getElementById('decryptAlgoGrid');
-            grid.innerHTML = allAlgorithms.map(algo => `
+            const algos = getFilteredAlgorithms();
+            if (algos.length && !algos.some(a => a.id === selectedDecryptAlgorithm)) {
+                selectedDecryptAlgorithm = algos[0].id;
+            }
+            grid.innerHTML = algos.map(algo => `
                 <div class="algo-card-decrypt ${selectedDecryptAlgorithm === algo.id ? 'selected' : ''}" data-algo="${algo.id}">
                     <div class="algo-icon" style="margin: 0 auto 0.5rem;">${algo.icon}</div>
                     <div class="algo-name">${algo.name}</div>
-                    <div class="algo-type" style="font-size: 0.6rem;">${algo.type}</div>
+                    <div class="algo-type" style="font-size: 0.6rem;">${algo.category}</div>
                 </div>
             `).join('');
             document.querySelectorAll('.algo-card-decrypt').forEach(card => {
@@ -1396,7 +1420,7 @@
             const container = document.getElementById('comparisonRows');
             if (!container) return;
             
-            const allAlgos = [...algorithmData.symmetric, ...algorithmData.asymmetric, ...algorithmData.classical];
+            const allAlgos = getFilteredAlgorithms();
             container.innerHTML = allAlgos.map(algo => `
                 <div class="chart-row">
                     <div class="algorithm-name">${algo.name}</div>
@@ -2043,6 +2067,7 @@
                     else if (algoText.includes('rail')) detectedAlgo = 'railfence';
                     else if (algoText.includes('columnar')) detectedAlgo = 'columnar';
                     
+                    currentCategory = 'all';
                     selectedDecryptAlgorithm = detectedAlgo;
                     renderDecryptAlgoGrid();
                     showToast(`Encrypted file loaded: ${file.name}`, 'success');
@@ -2136,12 +2161,15 @@
         });
         encryptedFileInput.addEventListener('change', (e) => { if (e.target.files.length) handleEncryptedFileSelect(e.target.files[0]); });
 
-        document.querySelectorAll('.nav-item[data-category]').forEach(item => {
+        document.querySelectorAll('.nav-item[data-category], #encryptCatTabs .tk-tab[data-category]').forEach(item => {
             item.addEventListener('click', () => {
                 currentCategory = item.dataset.category;
                 renderAlgorithmGrid();
-                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
-                item.classList.add('active');
+                renderDecryptAlgoGrid();
+                renderComparisonChart();
+                document.querySelectorAll('.nav-item[data-category]').forEach(nav => nav.classList.remove('active'));
+                const sidebarMatch = document.querySelector(`.nav-item[data-category="${currentCategory}"]`);
+                if (sidebarMatch) sidebarMatch.classList.add('active');
             });
         });
 
