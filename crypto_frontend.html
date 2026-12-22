@@ -1198,9 +1198,8 @@
             </div>
 
             <div class="card" id="decryptCard" style="display: none;">
-                <div class="card-header"><h3 class="card-title"><i class="fas fa-unlock-alt"></i> Decryption</h3></div>
+                <div class="card-header"><h3 class="card-title"><i class="fas fa-unlock-alt"></i> Encrypted Input</h3></div>
                 <div class="card-body">
-                    <div class="algo-grid-decrypt" id="decryptAlgoGrid"></div>
                     <div class="drag-zone" id="decryptDragZone">
                         <i class="fas fa-folder-open" style="font-size: 1.5rem;"></i>
                         <p>Upload encrypted file (.enc)</p>
@@ -1263,6 +1262,7 @@
         ];
 
         let currentCategory = 'all';
+        let currentTab = 'encrypt';
         let selectedAlgorithm = 'aes';
         let selectedDecryptAlgorithm = 'aes';
         let selectedFile = null;
@@ -1364,14 +1364,21 @@
 
         function renderAlgorithmGrid() {
             const algorithms = getFilteredAlgorithms();
-            if (algorithms.length && !algorithms.some(a => a.id === selectedAlgorithm)) {
-                selectedAlgorithm = algorithms[0].id;
+            if (currentTab === 'decrypt') {
+                if (algorithms.length && !algorithms.some(a => a.id === selectedDecryptAlgorithm)) {
+                    selectedDecryptAlgorithm = algorithms[0].id;
+                }
+            } else {
+                if (algorithms.length && !algorithms.some(a => a.id === selectedAlgorithm)) {
+                    selectedAlgorithm = algorithms[0].id;
+                }
             }
+            const activeAlgoId = currentTab === 'decrypt' ? selectedDecryptAlgorithm : selectedAlgorithm;
             document.querySelectorAll('#encryptCatTabs .tk-tab').forEach(b => {
                 b.classList.toggle('active', b.dataset.category === currentCategory);
             });
             algoGrid.innerHTML = algorithms.map(algo => `
-                <div class="algo-card ${selectedAlgorithm === algo.id ? 'selected' : ''}" data-algo="${algo.id}">
+                <div class="algo-card ${activeAlgoId === algo.id ? 'selected' : ''}" data-algo="${algo.id}">
                     <div class="algo-card-header">
                         <div class="algo-icon">${algo.icon}</div>
                         <div class="algo-info"><div class="algo-name">${algo.name}</div><div class="algo-type">${algo.type}</div></div>
@@ -1387,33 +1394,19 @@
                 card.addEventListener('click', () => {
                     document.querySelectorAll('.algo-card').forEach(c => c.classList.remove('selected'));
                     card.classList.add('selected');
-                    selectedAlgorithm = card.dataset.algo;
-                    showToast(`Selected ${card.querySelector('.algo-name').textContent}`, 'info');
+                    if (currentTab === 'decrypt') {
+                        selectedDecryptAlgorithm = card.dataset.algo;
+                        showToast(`Selected ${card.querySelector('.algo-name').textContent} for decryption`, 'info');
+                    } else {
+                        selectedAlgorithm = card.dataset.algo;
+                        showToast(`Selected ${card.querySelector('.algo-name').textContent}`, 'info');
+                    }
                 });
             });
         }
 
         function renderDecryptAlgoGrid() {
-            const grid = document.getElementById('decryptAlgoGrid');
-            const algos = getFilteredAlgorithms();
-            if (algos.length && !algos.some(a => a.id === selectedDecryptAlgorithm)) {
-                selectedDecryptAlgorithm = algos[0].id;
-            }
-            grid.innerHTML = algos.map(algo => `
-                <div class="algo-card-decrypt ${selectedDecryptAlgorithm === algo.id ? 'selected' : ''}" data-algo="${algo.id}">
-                    <div class="algo-icon" style="margin: 0 auto 0.5rem;">${algo.icon}</div>
-                    <div class="algo-name">${algo.name}</div>
-                    <div class="algo-type" style="font-size: 0.6rem;">${algo.category}</div>
-                </div>
-            `).join('');
-            document.querySelectorAll('.algo-card-decrypt').forEach(card => {
-                card.addEventListener('click', () => {
-                    document.querySelectorAll('.algo-card-decrypt').forEach(c => c.classList.remove('selected'));
-                    card.classList.add('selected');
-                    selectedDecryptAlgorithm = card.dataset.algo;
-                    showToast(`Selected ${card.querySelector('.algo-name').textContent} for decryption`, 'info');
-                });
-            });
+            if (currentTab === 'decrypt') renderAlgorithmGrid();
         }
 
         async function renderComparisonChart() {
@@ -2077,6 +2070,7 @@
         }
 
         function switchTab(tab) {
+            currentTab = tab;
             const inputCard = document.getElementById('inputCard');
             const resultsCard = document.getElementById('resultsCard');
             const comparisonCard = document.getElementById('comparisonCard');
@@ -2090,10 +2084,10 @@
             simulationSection.classList.remove('active');
             if (tab === 'decrypt') {
                 inputCard.style.display = 'none';
-                algoSection.style.display = 'none';
                 decryptCard.style.display = 'block';
-                document.getElementById('pageTitle').textContent = 'Decryption';
-                document.getElementById('pageDescription').textContent = 'Decrypt your encrypted files';
+                document.getElementById('pageTitle').textContent = 'Decryption Studio';
+                document.getElementById('pageDescription').textContent = 'Decrypt your encrypted files with cryptographic algorithms';
+                renderAlgorithmGrid();
             } else if (tab === 'compare') {
                 inputCard.style.display = 'none';
                 algoSection.style.display = 'none';
@@ -2104,6 +2098,7 @@
             } else {
                 document.getElementById('pageTitle').textContent = 'Encryption Studio';
                 document.getElementById('pageDescription').textContent = 'Secure your data with cryptographic algorithms';
+                renderAlgorithmGrid();
             }
         }
 
