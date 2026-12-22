@@ -985,6 +985,15 @@ def index():
     return send_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'crypto_frontend.html'))
 
 
+@app.route('/favicon.svg')
+@app.route('/favicon.ico')
+def favicon():
+    return send_file(
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), 'favicon.svg'),
+        mimetype='image/svg+xml'
+    )
+
+
 # AES endpoint
 @app.route('/api/aes', methods=['POST'])
 def aes_endpoint():
