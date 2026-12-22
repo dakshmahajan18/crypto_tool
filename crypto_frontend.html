@@ -150,6 +150,8 @@
             display: flex;
             align-items: center;
             gap: 12px;
+            cursor: pointer;
+            user-select: none;
         }
 
         .nav-logo-icon {
@@ -190,6 +192,9 @@
             padding: 0.5rem 0;
         }
 
+        .nav-link.active {
+            color: var(--accent-cyan);
+        }
         .nav-link:hover {
             color: var(--accent-cyan);
         }
@@ -1035,14 +1040,17 @@
     <!-- Landing Page -->
     <div class="landing-page" id="landingPage">
         <nav class="nav-bar">
-            <div class="nav-logo">
+            <div class="nav-logo" onclick="showLandingSection('home')" title="Crypto Tool Home">
                 <div class="nav-logo-icon"><i class="fas fa-vault"></i></div>
                 <span class="nav-logo-text">Crypto Tool</span>
             </div>
             <div class="nav-links">
-                <a class="nav-link" onclick="showLandingSection('home')">Home</a>
-                <a class="nav-link" onclick="showLandingSection('features')">Features</a>
-                <a class="nav-link" onclick="showLandingSection('algorithms')">Algorithms</a>
+                <a class="nav-link active" data-landing="home" onclick="showLandingSection('home')">Home</a>
+                <a class="nav-link" data-landing="features" onclick="showLandingSection('features')">Features</a>
+                <a class="nav-link" data-landing="algorithms" onclick="showLandingSection('algorithms')">Algorithms</a>
+                <a class="nav-link" onclick="startEncryption()">Encrypt</a>
+                <a class="nav-link" onclick="startDecryption()">Decrypt</a>
+                <a class="nav-link" onclick="startComparison()">Compare</a>
                 <div class="icon-btn" id="landingThemeToggle"><i class="fas fa-moon"></i></div>
             </div>
         </nav>
@@ -1099,10 +1107,9 @@
     <div class="app-container" id="appContainer">
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
-                <div class="logo">
+                <div class="logo" id="appLogo" onclick="backToLanding()" style="cursor: pointer;" title="Return to Home">
                     <div class="logo-icon"><i class="fas fa-vault"></i></div>
                     <span class="logo-text">Crypto Tool</span>
-                    <span class="logo-badge">v3.0</span>
                 </div>
             </div>
             <nav class="nav">
@@ -1119,20 +1126,25 @@
                     <div class="nav-item" data-category="asymmetric"><i class="fas fa-code-branch"></i><span>Asymmetric</span></div>
                     <div class="nav-item" data-category="classical"><i class="fas fa-scroll"></i><span>Classical</span></div>
                 </div>
-                <div class="nav-section">
-                    <div class="nav-title">NAVIGATION</div>
-                    <div class="nav-item" id="backToLanding"><i class="fas fa-home"></i><span>Back to Home</span></div>
-                </div>
             </nav>
         </aside>
 
         <main class="main-content">
-            <div class="top-bar">
-                <div><h1 class="page-title" id="pageTitle">Encryption Studio</h1><p class="page-description" id="pageDescription">Secure your data with cryptographic algorithms</p></div>
-                <div class="top-bar-actions">
+            <nav class="nav-bar" style="padding: 0.75rem 1.25rem; margin-bottom: 1.25rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                <div class="nav-logo" id="topBarLogo" onclick="backToLanding()" title="Return to Home">
+                    <div class="nav-logo-icon" style="width: 34px; height: 34px; font-size: 1rem;"><i class="fas fa-vault"></i></div>
+                    <span class="nav-logo-text" style="font-size: 1.15rem;">Crypto Tool</span>
+                </div>
+                <div class="nav-links" style="gap: 1.1rem;">
+                    <a class="nav-link" data-top-tab="encrypt" onclick="switchTab('encrypt')" style="font-size: 0.95rem;">Encrypt</a>
+                    <a class="nav-link" data-top-tab="decrypt" onclick="switchTab('decrypt')" style="font-size: 0.95rem;">Decrypt</a>
+                    <a class="nav-link" data-top-tab="compare" onclick="switchTab('compare')" style="font-size: 0.95rem;">Compare</a>
                     <div class="icon-btn" id="appThemeToggle" title="Toggle Theme"><i class="fas fa-moon"></i></div>
                     <div class="icon-btn" id="menuToggle" title="Menu"><i class="fas fa-bars"></i></div>
                 </div>
+            </nav>
+            <div class="top-bar">
+                <div><h1 class="page-title" id="pageTitle">Encryption Studio</h1><p class="page-description" id="pageDescription">Secure your data with cryptographic algorithms</p></div>
             </div>
 
             <div class="algo-section" id="algoSection">
@@ -1354,6 +1366,9 @@
             document.getElementById('homeSection').style.display = section === 'home' ? 'flex' : 'none';
             document.getElementById('featuresSection').style.display = section === 'features' ? 'block' : 'none';
             document.getElementById('algorithmsSection').style.display = section === 'algorithms' ? 'block' : 'none';
+            document.querySelectorAll('.nav-link[data-landing]').forEach(el => {
+                el.classList.toggle('active', el.dataset.landing === section);
+            });
         }
 
         function backToLanding() {
@@ -2071,6 +2086,12 @@
 
         function switchTab(tab) {
             currentTab = tab;
+            document.querySelectorAll('.nav-link[data-top-tab]').forEach(el => {
+                el.classList.toggle('active', el.dataset.topTab === tab);
+            });
+            document.querySelectorAll('.nav-item[data-tab]').forEach(el => {
+                el.classList.toggle('active', el.dataset.tab === tab);
+            });
             const inputCard = document.getElementById('inputCard');
             const resultsCard = document.getElementById('resultsCard');
             const comparisonCard = document.getElementById('comparisonCard');
@@ -2120,7 +2141,6 @@
             showToast('Decryption input cleared', 'info');
         });
         document.getElementById('downloadDecryptedBtn').addEventListener('click', downloadDecrypted);
-        document.getElementById('backToLanding').addEventListener('click', backToLanding);
 
         document.querySelectorAll('#modeSwitch .mode-option').forEach(opt => {
             opt.addEventListener('click', () => {
